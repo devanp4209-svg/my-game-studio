@@ -3,979 +3,859 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Game Studio 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AI Office Life</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17202b;color:white;font-family:Arial,sans-serif;touch-action:none}
-canvas{display:block;width:100%;height:100%}
-button{font-family:Arial,sans-serif;cursor:pointer}
-.ui{
- position:fixed;background:rgba(20,29,42,.92);
- color:white;border:1px solid #61748b;
- border-radius:10px;padding:10px 13px;
- box-shadow:0 5px 18px #0005;
+body{margin:0;overflow:hidden;background:#151c27;font-family:Arial,sans-serif;color:white;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+.panel{background:rgba(20,30,44,.94);border:1px solid #60758c;border-radius:12px;padding:10px;box-shadow:0 5px 18px #0007}
+#hud{position:fixed;top:10px;left:10px;z-index:5;pointer-events:none}
+#title{font-weight:bold;color:#83dfff;font-size:16px}
+#stats{font-size:11px;margin-top:5px;color:#d8e7f4}
+#topButtons{position:fixed;right:10px;top:10px;z-index:8;display:flex;gap:6px}
+button{background:#263c55;color:white;border:1px solid #7890a8;border-radius:9px;padding:10px;font-weight:bold}
+button:active{background:#527ba0}
+#controls{position:fixed;bottom:15px;left:12px;z-index:8;display:flex;align-items:center;gap:10px}
+#stick{width:112px;height:112px;border-radius:50%;background:#132b42aa;border:2px solid #b6d8ef88;position:relative;touch-action:none}
+#knob{width:42px;height:42px;border-radius:50%;background:#b4e7ffcc;border:2px solid white;position:absolute;left:33px;top:33px}
+#actions{display:flex;flex-direction:column;gap:7px}
+#actions button{min-width:88px}
+#dialog{display:none;position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:min(450px,92vw);z-index:10}
+#dialogName{color:#86e0ff;font-weight:bold}
+#dialogText{font-size:13px;line-height:1.5;margin:8px 0}
+#dialogActions{display:flex;gap:7px}
+#dialogActions button{flex:1}
+#dashboard{display:none;position:fixed;right:10px;top:58px;width:min(280px,78vw);max-height:65vh;overflow:auto;z-index:9}
+.employeeRow{padding:7px 0;border-bottom:1px solid #ffffff22;font-size:12px}
+#hint{position:fixed;right:10px;bottom:10px;background:#142235cc;padding:8px;border-radius:8px;font-size:10px}
+#toast{display:none;position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);z-index:20;background:#17283d;padding:13px 20px;border-radius:12px;text-align:center;border:1px solid #6d91ac}
+@media(max-width:600px){
+ #title{font-size:14px}
+ #stats{font-size:10px}
+ #hint{display:none}
+ #stick{width:105px;height:105px}
+ #knob{left:30px;top:30px}
+ button{font-size:11px;padding:9px}
 }
-#top{top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:4;font-size:12px}
-#top strong{font-size:16px}
-#toolbar{position:fixed;top:65px;right:10px;display:flex;flex-direction:column;gap:7px;z-index:5}
-#toolbar button,#talk,#action,#weapon{
- background:#263d55;color:white;border:1px solid #8198b0;
- border-radius:9px;padding:10px 13px;font-weight:bold;
-}
-#toolbar button:active,#talk:active,#action:active,#weapon:active{background:#4b7195}
-#dialog{
- position:fixed;bottom:115px;left:10px;right:10px;
- background:rgba(17,26,39,.96);border:1px solid #8497aa;
- border-radius:12px;padding:14px;display:none;z-index:6;
-}
-#who{font-weight:bold;font-size:16px;margin-bottom:7px}
-#say{font-size:14px;line-height:1.5}
-#dialog button{background:#456a8d;color:white;border:0;border-radius:7px;padding:10px;margin:10px 7px 0 0}
-#talk{position:fixed;bottom:25px;right:20px;z-index:5;padding:17px 22px;background:#d99b45;color:#241a10}
-#action{position:fixed;bottom:105px;right:20px;z-index:5;display:none;background:#d99b45;color:#241a10}
-#weapon{position:fixed;bottom:25px;right:125px;z-index:5;display:none}
-#hint{position:fixed;bottom:12px;left:12px;color:white;text-shadow:0 2px 4px #000;z-index:3;font-size:11px}
-#pad{position:fixed;bottom:20px;left:15px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:5px;z-index:5}
-.move{background:#263d55;color:white;border:1px solid #8198b0;border-radius:10px;font-size:20px;touch-action:none}
-#up{grid-column:2}
-#left{grid-column:1;grid-row:2}
-#down{grid-column:2;grid-row:2}
-#right{grid-column:3;grid-row:2}
-#dashboard{
- display:none;position:fixed;inset:8px;z-index:10;
- background:rgba(14,22,33,.97);border:1px solid #71859b;
- border-radius:12px;padding:16px;overflow:auto;touch-action:pan-y;
-}
-#dashboard button{background:#456a8d;color:white;border:0;border-radius:7px;padding:10px}
-#dashboard h2{margin-top:8px}
-.employeeCard{padding:10px;margin:8px 0;background:#26384c;border-radius:8px}
-@media(min-width:800px){#pad{opacity:.75}}
 </style>
 </head>
 <body>
 
-<div id="top" class="ui">
- <div><strong>GAME STUDIO</strong><br>Headquarters</div>
- <div id="met">Team met: 0/8</div>
- <div id="area">MAIN OFFICE</div>
+<canvas id="game"></canvas>
+
+<div id="hud" class="panel">
+ <div id="title">AI OFFICE LIFE</div>
+ <div id="stats">Employees: 8 | Meetings: 0 | Bonks: 0</div>
 </div>
 
-<div id="toolbar">
- <button id="mute">🔊 Sound</button>
- <button id="dashboardBtn">📊 Dashboard</button>
+<div id="topButtons">
+ <button onclick="toggleDashboard()">STAFF</button>
+ <button onclick="toggleMute()" id="muteBtn">SOUND ON</button>
 </div>
 
-<div id="dialog">
- <div id="who"></div>
- <div id="say"></div>
- <button id="more">Tell me more</button>
- <button id="bye">Bye</button>
+<div id="dashboard" class="panel">
+ <b>OFFICE DASHBOARD</b>
+ <div id="staffList"></div>
+ <button onclick="toggleDashboard()" style="width:100%">CLOSE</button>
 </div>
 
-<div id="pad">
- <button class="move" id="up">▲</button>
- <button class="move" id="left">◀</button>
- <button class="move" id="down">▼</button>
- <button class="move" id="right">▶</button>
+<div id="dialog" class="panel">
+ <div id="dialogName"></div>
+ <div id="dialogText"></div>
+ <div id="dialogActions"></div>
 </div>
 
-<button id="talk" disabled>Talk</button>
-<button id="action">Interact</button>
-<button id="weapon">Switch weapon</button>
-<div id="hint">WASD / arrows to move · Drag screen to rotate camera</div>
-
-<div id="dashboard">
- <button id="closeDashboard">Close</button>
- <h2>Studio dashboard</h2>
- <div id="dashboardContent"></div>
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <div id="actions">
+  <button onclick="interact()">INTERACT</button>
+  <button onclick="switchWeapon()">WEAPON</button>
+ </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="hint">WASD / arrows to move<br>E to interact · Q to change weapon</div>
+<div id="toast"></div>
+
 <script>
-(() => {
-"use strict";
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-if(!window.THREE){
- document.body.innerHTML="<h2 style='color:white;padding:25px'>3D graphics could not load. Check your internet connection.</h2>";
- return;
+let W=0,H=0,DPR=1;
+function resize(){
+ DPR=Math.min(devicePixelRatio||1,1.5);
+ W=innerWidth;H=innerHeight;
+ canvas.width=W*DPR;canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
 }
+resize();
+window.addEventListener("resize",resize);
 
-const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9eafbd);
-scene.fog=new THREE.Fog(0x9eafbd,35,85);
-
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,150);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xe7f1ff,0x4a4b50,1.7));
-
-const sunlight=new THREE.DirectionalLight(0xffe5c6,2);
-sunlight.position.set(-15,25,12);
-sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(2048,2048);
-sunlight.shadow.camera.left=-35;
-sunlight.shadow.camera.right=35;
-sunlight.shadow.camera.top=35;
-sunlight.shadow.camera.bottom=-35;
-scene.add(sunlight);
-
-const ambient=new THREE.AmbientLight(0xffffff,.35);
-scene.add(ambient);
-
-const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-
-const M={
- floor:mat(0x777e88),tile:mat(0x858d96),
- wall:mat(0xd5d7d5),dark:mat(0x263b50),
- wood:mat(0x8a5b3b),woodLight:mat(0xb78962),
- metal:mat(0x647889,.35,.65),
- black:mat(0x202a36),
- screen:new THREE.MeshStandardMaterial({color:0x132b43,emissive:0x153a5b,emissiveIntensity:1.2}),
- glass:new THREE.MeshStandardMaterial({color:0x8ac8e9,transparent:true,opacity:.28}),
- white:mat(0xf0eee9),
- green:mat(0x368153),
- red:mat(0xb84b50)
+const TILE=64;
+const WORLD_W=46;
+const WORLD_H=34;
+const world={
+ x:0,y:0,
+ width:WORLD_W*TILE,
+ height:WORLD_H*TILE
 };
 
-const boxGeo=new THREE.BoxGeometry(1,1,1);
+let camera={x:0,y:0};
+let meetings=0,bonks=0,weaponIndex=0,muted=false;
+let activeDialog=null;
+let time=0;
 
-function box(parent,x,y,z,w,h,d,material,shadow=true){
- const o=new THREE.Mesh(boxGeo,material);
- o.position.set(x,y+h/2,z);
- o.scale.set(w,h,d);
- o.castShadow=shadow;
- o.receiveShadow=true;
- parent.add(o);
- return o;
+const weapons=["Whip","Squeaky Hammer","Rubber Chicken","Cream Pie"];
+
+const player={
+ x:19*TILE,y:24*TILE,
+ speed:230,
+ direction:0,
+ walking:false,
+ frame:0
+};
+
+const keys={};
+let joystick={x:0,y:0};
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
+let pointer=null;
+
+stick.addEventListener("pointerdown",e=>{
+ pointer=e.pointerId;
+ stick.setPointerCapture(pointer);
+ moveStick(e);
+});
+stick.addEventListener("pointermove",e=>{
+ if(pointer===e.pointerId)moveStick(e);
+});
+stick.addEventListener("pointerup",resetStick);
+stick.addEventListener("pointercancel",resetStick);
+
+function moveStick(e){
+ const r=stick.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ const length=Math.hypot(x,y),max=37;
+ if(length>max){x=x/length*max;y=y/length*max;}
+ joystick.x=x/max;joystick.y=y/max;
+ knob.style.left=33+x+"px";
+ knob.style.top=33+y+"px";
+}
+function resetStick(){
+ pointer=null;joystick.x=0;joystick.y=0;
+ knob.style.left="33px";knob.style.top="33px";
 }
 
-function cylinder(parent,x,y,z,r,h,material){
- const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),material);
- o.position.set(x,y+h/2,z);
- o.castShadow=true;
- o.receiveShadow=true;
- parent.add(o);
- return o;
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key==="e"||e.key===" ")interact();
+ if(e.key.toLowerCase()==="q")switchWeapon();
+});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+// COLORS AND DRAWING
+function rounded(x,y,w,h,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
+}
+function line(x1,y1,x2,y2,color,width=1){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function circle(x,y,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function gradient(x,y,w,h,c1,c2){
+ const g=ctx.createLinearGradient(x,y,x+w,y+h);
+ g.addColorStop(0,c1);g.addColorStop(1,c2);
+ return g;
+}
+function text(str,x,y,size=12,color="#fff",align="center"){
+ ctx.fillStyle=color;ctx.font="bold "+size+"px Arial";
+ ctx.textAlign=align;ctx.fillText(str,x,y);
 }
 
-function sphere(parent,x,y,z,r,material){
- const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);
- o.position.set(x,y,z);
- o.castShadow=true;
- parent.add(o);
- return o;
-}
+// FLOOR TEXTURE
+function floor(){
+ ctx.fillStyle="#777a77";
+ ctx.fillRect(0,0,world.width,world.height);
 
-function light(x,y,z,color,intensity,distance){
- const l=new THREE.PointLight(color,intensity,distance);
- l.position.set(x,y,z);
- scene.add(l);
- return l;
-}
-
-// ONE CONTINUOUS BUILDING FLOOR
-box(scene,0,-.35,0,52,.5,36,M.floor);
-
-for(let x=-25;x<26;x+=2){
- for(let z=-17;z<18;z+=2){
-  box(scene,x,-.08,z,1.96,.035,1.96,
-   ((x+z)%4===0)?M.tile:M.floor,false);
+ // Large office flooring tiles
+ for(let y=0;y<world.height;y+=TILE){
+  for(let x=0;x<world.width;x+=TILE){
+   const shade=((x/TILE+y/TILE)%2===0)? "#888a84":"#7d807a";
+   ctx.fillStyle=shade;
+   ctx.fillRect(x,y,TILE,TILE);
+   ctx.strokeStyle="#696e69";
+   ctx.lineWidth=1;
+   ctx.strokeRect(x,y,TILE,TILE);
+  }
  }
-}
 
-// OUTER WALLS
-box(scene,0,0,-18,52,5,.5,M.wall);
-box(scene,0,0,18,52,5,.5,M.wall);
-box(scene,-26,0,0,.5,5,36,M.wall);
-box(scene,26,0,0,.5,5,36,M.wall);
+ // Office carpet
+ const carpet=gradient(0,0,world.width,world.height,"#344a5a","#293c4c");
+ ctx.fillStyle=carpet;
+ ctx.fillRect(2*TILE,2*TILE,22*TILE,18*TILE);
 
-// DARK BASEBOARDS
-box(scene,0,0,-17.7,51,.35,.12,M.dark);
-box(scene,0,0,17.7,51,.35,.12,M.dark);
-box(scene,-25.7,0,0,.12,.35,35,M.dark);
-box(scene,25.7,0,0,.12,.35,35,M.dark);
+ // Fun room carpet
+ ctx.fillStyle="#4b3b52";
+ ctx.fillRect(27*TILE,3*TILE,17*TILE,13*TILE);
 
-// OFFICE AREA: OPEN PARTITIONS WITH LARGE WALKWAYS
-box(scene,-10,0,-7,19,2.4,.25,M.dark);
-box(scene,-19,0,-2, .25,2.4,9,M.dark);
-box(scene,-1,0,-2,.25,2.4,9,M.dark);
+ // Balcony floor
+ ctx.fillStyle="#394e59";
+ ctx.fillRect(27*TILE,20*TILE,17*TILE,11*TILE);
 
-// SERVER AREA PARTITIONS
-box(scene,18,0,-9,12,2.5,.25,M.dark);
-box(scene,12,0,-6,.25,2.5,6,M.dark);
-box(scene,24,0,-6,.25,2.5,6,M.dark);
-
-// MEETING AREA PARTITIONS
-box(scene,-17,0,10,13,2.5,.25,M.dark);
-box(scene,-23,0,13,.25,2.5,5,M.dark);
-
-// FUN ROOM PARTITIONS
-box(scene,14,0,5,12,2.5,.25,M.dark);
-box(scene,20,0,8,.25,2.5,6,M.dark);
-
-// GLASS WINDOWS
-for(let x=-22;x<=22;x+=7){
- box(scene,x,1.3,-17.72,4,2.6,.04,M.glass);
- box(scene,x,1.3,-17.65,.08,2.8,.08,M.metal);
- box(scene,x,1.3,-17.65,4.1,.08,.08,M.metal);
-}
-
-// LIGHTS
-for(let x=-20;x<=20;x+=8){
- for(let z=-12;z<=13;z+=8){
-  box(scene,x,4.7,z,2.5,.08,.8,M.white);
-  const l=light(x,4.1,z,0xffe9c9,.7,10);
+ // Carpet detail
+ ctx.globalAlpha=.1;
+ for(let y=0;y<world.height;y+=8){
+  ctx.strokeStyle="#ffffff";
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.width,y);ctx.stroke();
  }
+ ctx.globalAlpha=1;
 }
 
-// ROOM SIGNS
-function sign(text,x,y,z){
- const canvas=document.createElement("canvas");
- canvas.width=512;canvas.height=128;
- const c=canvas.getContext("2d");
- c.fillStyle="#20354b";c.fillRect(0,0,512,128);
- c.fillStyle="#ffffff";c.font="bold 42px Arial";
- c.textAlign="center";c.fillText(text,256,79);
- const tex=new THREE.CanvasTexture(canvas);
- const mesh=new THREE.Mesh(
-  new THREE.PlaneGeometry(4,1),
-  new THREE.MeshBasicMaterial({map:tex})
- );
- mesh.position.set(x,y,z);
- scene.add(mesh);
+// WALLS
+const walls=[];
+function wall(x,y,w,h,color="#dedbd0"){
+ walls.push({x,y,w,h});
+ drawWall(x,y,w,h,color);
 }
-sign("MAIN OFFICE",-10,3,-7.5);
-sign("SERVER ROOM",18,3,-9.2);
-sign("MEETING ROOM",-17,3,10.3);
-sign("FUN ROOM",14,3,5.2);
-sign("BALCONY",20,3,16.8);
+function drawWall(x,y,w,h,color){
+ ctx.fillStyle="#0005";
+ ctx.fillRect(x+5,y+7,w,h);
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+ ctx.fillStyle="#ffffff55";
+ ctx.fillRect(x,y,w,5);
+ ctx.fillStyle="#888b88";
+ ctx.fillRect(x,y+h-6,w,6);
+ ctx.strokeStyle="#5d625f";
+ ctx.strokeRect(x,y,w,h);
+}
+
+function drawBuilding(){
+ walls.length=0;
+
+ // Outside walls
+ wall(0,0,world.width,22);
+ wall(0,0,22,world.height);
+ wall(world.width-22,0,22,world.height);
+ wall(0,world.height-22,world.width,22);
+
+ // Internal office walls with open passageways
+ wall(24*TILE,22,12,4*TILE);
+ wall(24*TILE,10*TILE,12,3*TILE);
+ wall(24*TILE,15*TILE,12,4*TILE);
+
+ // Fun room dividers, open corridor
+ wall(26*TILE,22,12,4*TILE);
+ wall(26*TILE,15*TILE,12,3*TILE);
+
+ // Open passage remains between all sections.
+}
 
 // FURNITURE
-function desk(x,z){
- const group=new THREE.Group();
- scene.add(group);
- box(group,0,1.1,0,2.3,.16,1.2,M.woodLight);
- for(const dx of[-.95,.95]){
-  for(const dz of[-.45,.45]){
-   box(group,dx,.05,dz,.13,1.05,.13,M.wood);
-  }
- }
- box(group,0,1.22,-.12,.95,.05,.12,M.black);
- box(group,0,1.28,-.12,.8,.04,.08,M.metal);
+const furniture=[];
+
+function addFurniture(x,y,w,h,type,color){
+ furniture.push({x,y,w,h,type,color});
+}
+function drawDesk(o){
+ const {x,y,w,h}=o;
+
+ // Desk shadow
+ rounded(x+5,y+8,w,h,6,"#0005");
+
+ // Desk legs
+ ctx.fillStyle="#493222";
+ ctx.fillRect(x+8,y+h-5,7,15);
+ ctx.fillRect(x+w-15,y+h-5,7,15);
+
+ // Wood desktop
+ rounded(x,y,w,h,5,gradient(x,y,w,h,"#bd8c5d","#795037"));
+ line(x+8,y+5,x+w-8,y+5,"#e0b98c",2);
+ line(x+8,y+h-5,x+w-8,y+h-5,"#4d3021",2);
 
  // Monitor
- box(group,0,1.65,-.35,1.05,.7,.1,M.black);
- box(group,0,1.65,-.29,.92,.55,.025,M.screen);
- box(group,0,1.3,-.35,.1,.25,.1,M.metal);
+ rounded(x+w*.33,y-43,w*.36,42,4,"#1c252e");
+ rounded(x+w*.35,y-40,w*.32,34,3,"#183f52");
+ line(x+w*.37,y-29,x+w*.61,y-29,"#6ab5c8",1);
+ line(x+w*.37,y-22,x+w*.57,y-22,"#6ab5c8",1);
+ line(x+w*.37,y-15,x+w*.63,y-15,"#6ab5c8",1);
+ ctx.fillStyle="#3a4147";
+ ctx.fillRect(x+w*.49,y-1,8,8);
 
- // Keyboard and mouse
- box(group,0,1.24,.28,.65,.04,.2,M.white);
- sphere(group,.5,1.28,.25,.07,M.metal);
+ // Keyboard
+ rounded(x+w*.35,y+13,w*.3,10,2,"#252b31");
+ for(let i=0;i<8;i++)line(x+w*.37+i*5,y+16,x+w*.37+i*5,y+20,"#858b91",.7);
 
- // Coffee mug
- cylinder(group,.78,1.25,-.05,.09,.17,M.white);
-
- return group;
+ // Mug
+ circle(x+w*.83,y+20,8,"#eee7d7");
+ circle(x+w*.83,y+20,5,"#704b35");
+ circle(x+w*.83+8,y+20,4,"#eee7d7");
 }
-
-// CHARACTER MODELS
-const skins=[0xffd9b3,0xe8ac7c,0xb9774e,0x8a5436];
-const hairs=[0x4a2c2a,0xf2b84b,0xd9534f,0x252038,0x7b5cd6];
-const shirts=[0xff6b81,0x4fc3f7,0x7bd88f,0xffb347,0xb28dff,0xf06292,0x4db6ac,0xfff176];
-
-const team=[
- ['Maya','Lead designer','Dreams in level maps','Sketching a lava level','Every level needs one secret room.'],
- ['Leo','Programmer','Calm, runs on tea','Fixing a jump bug','The player can double jump forever. Working on it.'],
- ['Priya','Pixel artist','Perfectionist','Animating a slime','That slime has 12 frames of pure joy.'],
- ['Sam','Composer','Hums constantly','Writing boss music','Boss music needs more drums. Always.'],
- ['Nora','QA tester','Breaks everything','Walking into walls','I found 40 bugs before lunch.'],
- ['Kai','Writer','Dramatic','Writing shop dialogue','The shopkeeper has a tragic backstory now.'],
- ['Zoe','Producer','Loves checklists','Planning the demo','Small demo first. Big dreams second.'],
- ['Omar','Marketing','Endlessly upbeat','Designing a logo','Our game needs a mascot. I vote frog.']
-];
-
-const more=[
- ['I drew the map on a napkin first.','Players should get lost, but only a little.','Lunch meeting? I have ideas.'],
- ['It works on my machine.','I renamed one file and everything broke.','Tea first, then bugs.'],
- ['I need one more shade of green.','Every pixel has a job.','Do you like my slime?'],
- ['Listen: doo doo, da dum.','The menu music is stuck in my head.','Silence is also a sound.'],
- ['I pressed every button at once.','Found a door that goes nowhere.','Can I break it again?'],
- ['What if the frog is the villain?','I rewrote the intro. Again.','Every hero needs a snack.'],
- ['We are on schedule. Mostly.','I made a list of my lists.','Have you had water today?'],
- ['I can already see the trailer!','Frog plushies. Think about it.','This is going to be huge!']
-];
-
-function createCharacter(shirt,skin,hair,style=0){
- const group=new THREE.Group();
- const skinMat=mat(skin),hairMat=mat(hair),shirtMat=mat(shirt);
- const pants=mat(0x29364a),shoe=mat(0x24252c);
-
- // Legs
- for(const x of[-.16,.16]){
-  box(group,x,.42,0,.19,.65,.23,pants);
-  box(group,x,.1,.07,.23,.17,.38,shoe);
+function drawChair(x,y){
+ circle(x,y+12,16,"#0005");
+ rounded(x-17,y-5,34,30,7,"#343c44");
+ rounded(x-15,y-26,30,25,7,"#242e38");
+ ctx.fillStyle="#56616c";
+ ctx.fillRect(x-3,y+18,6,15);
+ line(x-18,y+32,x+18,y+32,"#333",4);
+ line(x,y+28,x-13,y+42,"#333",3);
+ line(x,y+28,x+13,y+42,"#333",3);
+}
+function drawPlant(x,y){
+ circle(x,y+13,18,"#0004");
+ rounded(x-14,y,28,23,5,"#9c633f");
+ const colors=["#367a48","#4a9655","#28663e","#5a9a5c"];
+ for(let i=0;i<7;i++){
+  const a=i*Math.PI*2/7;
+  ctx.save();ctx.translate(x,y);
+  ctx.rotate(a);
+  ctx.fillStyle=colors[i%4];
+  ctx.beginPath();ctx.ellipse(0,-18,7,17,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
  }
-
- // Body
- box(group,0,1.05,0,.66,.85,.38,shirtMat);
- box(group,0,1.48,0,.23,.18,.24,shirtMat);
-
- // Arms
- for(const x of[-.42,.42]){
-  box(group,x,1.08,0,.17,.68,.19,shirtMat);
-  sphere(group,x,.7,0,.105,skinMat);
- }
-
- // Neck and head
- box(group,0,1.55,0,.2,.25,.2,skinMat);
- sphere(group,0,1.93,0,.36,skinMat);
-
- // Hair cap
- sphere(group,0,2.12,-.02,.36,hairMat);
- box(group,0,2.08,.24,.58,.18,.18,hairMat);
-
- if(style===1){
-  box(group,-.3,1.93,0,.12,.55,.22,hairMat);
-  box(group,.3,1.93,0,.12,.55,.22,hairMat);
- }
- if(style===2){
-  sphere(group,0,2.35,0,.15,hairMat);
- }
- if(style===3){
-  for(const x of[-.22,0,.22]){
-   sphere(group,x,2.3,0,.13,hairMat);
+}
+function drawFurniture(){
+ for(const o of furniture){
+  if(o.type==="desk")drawDesk(o);
+  if(o.type==="chair")drawChair(o.x,o.y);
+  if(o.type==="plant")drawPlant(o.x,o.y);
+  if(o.type==="sofa"){
+   rounded(o.x+4,o.y+7,o.w,o.h,10,"#0005");
+   rounded(o.x,o.y,o.w,o.h,10,o.color);
+   rounded(o.x+4,o.y-16,o.w-8,23,8,o.color);
+   line(o.x+o.w/2,o.y-13,o.x+o.w/2,o.y+o.h,"#ffffff33",2);
+  }
+  if(o.type==="table"){
+   rounded(o.x+5,o.y+7,o.w,o.h,5,"#0005");
+   rounded(o.x,o.y,o.w,o.h,5,"#986541");
+   line(o.x+10,o.y+5,o.x+o.w-10,o.y+5,"#e0b489",2);
   }
  }
-
- // Eyes
- for(const x of[-.12,.12]){
-  sphere(group,x,1.98,.315,.035,mat(0x20202a));
- }
- box(group,0,1.84,.33,.09,.025,.025,mat(0xa94d55));
-
- group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
- return group;
 }
 
-const emps=team.map((e,i)=>{
- const deskX=[-15,-10,-5][i%3];
- const deskZ=[-2,1,4][Math.floor(i/3)];
- const model=createCharacter(shirts[i],skins[i%4],hairs[i%5],i%4);
- scene.add(model);
- model.position.set(deskX,0,deskZ+.9);
+// WINDOWS
+function drawWindows(){
+ for(let x=2*TILE;x<23*TILE;x+=5*TILE){
+  const y=24;
+  rounded(x,y,3*TILE,3*TILE,3,"#293c4a");
+  const sky=gradient(x,y,3*TILE,3*TILE,"#7bc3e0","#d6e4e7");
+  rounded(x+5,y+5,3*TILE-10,3*TILE-10,2,sky);
+  line(x+1.5*TILE,y+5,x+1.5*TILE,y+3*TILE-5,"#f3f2e9",5);
+  line(x+5,y+1.5*TILE,x+3*TILE-5,y+1.5*TILE,"#f3f2e9",5);
+ }
+}
 
- const furniture=desk(deskX,deskZ);
- furniture.position.set(deskX,0,deskZ);
+// OFFICE DECOR
+function drawDecor(){
+ // Bookshelf
+ rounded(2*TILE,7*TILE,30,2.8*TILE,3,"#70482e");
+ for(let i=0;i<3;i++){
+  const y=7*TILE+15+i*45;
+  ctx.fillStyle="#b58a55";ctx.fillRect(2*TILE+4,y,22,4);
+  for(let j=0;j<4;j++){
+   ctx.fillStyle=["#a34d45","#496f91","#d3b05c","#49765c"][j];
+   ctx.fillRect(2*TILE+5+j*5,y-22,4,22);
+  }
+ }
+ // Coffee machine
+ rounded(23*TILE,7*TILE,50,75,5,"#27343e");
+ rounded(23*TILE+7,7*TILE+8,36,28,3,"#101b24");
+ rounded(23*TILE+12,7*TILE+14,26,15,2,"#4b9cb5");
+ circle(23*TILE+25,7*TILE+55,8,"#d2b08a");
+ // Printer
+ rounded(2*TILE,16*TILE,85,48,6,"#dddcd5");
+ rounded(2*TILE+10,16*TILE+8,65,16,3,"#333c44");
+ ctx.fillStyle="#fff";ctx.fillRect(2*TILE+20,16*TILE+31,45,8);
+ // Posters
+ for(let i=0;i<3;i++){
+  const x=(5+i*4)*TILE;
+  rounded(x,2*TILE,2*TILE,2.5*TILE,3,"#fff0dc");
+  rounded(x+8,2*TILE+8,2*TILE-16,2.5*TILE-16,2,["#b56c59","#5d8da5","#9270a8"][i]);
+  circle(x+TILE,2*TILE+35,13,"#fff9e9");
+  line(x+15,2*TILE+75,x+TILE*2-15,2*TILE+75,"#ffffff",2);
+ }
+ // Neon sign
+ text("AI OFFICE",13*TILE,3*TILE,23,"#7de6ff");
+}
 
+// CHARACTER DRAWING
+function drawCharacter(p,isPlayer=false){
+ const x=p.x,y=p.y;
+ const moving=p.walking;
+ const bob=moving?Math.sin(p.frame*12)*2:Math.sin(time*2+p.phase)*1.2;
+ const skin=p.skin||"#c99572";
+ const hair=p.hair||"#30231d";
+ const clothes=p.color||"#5486a7";
+
+ // Shadow
+ ctx.fillStyle="#0005";
+ ctx.beginPath();ctx.ellipse(x,y+12,20,8,0,0,Math.PI*2);ctx.fill();
+
+ ctx.save();
+ ctx.translate(x,y+bob);
+
+ // Legs
+ const step=moving?Math.sin(p.frame*12)*5:0;
+ line(-7,6,-8-step,20,"#30343b",7);
+ line(7,6,8+step,20,"#30343b",7);
+ line(-8-step,20,-12-step,22,"#20252c",6);
+ line(8+step,20,12+step,22,"#20252c",6);
+
+ // Body and clothing
+ rounded(-14,-19,28,29,8,clothes);
+ rounded(-12,-17,24,8,3,"#ffffff22");
+ line(-9,-10,-9,2,"#ffffff22",1);
+
+ // Arms
+ line(-13,-13,-20,-1,"#d4a07c",6);
+ line(13,-13,20,-1,"#d4a07c",6);
+ circle(-20,-1,4,skin);
+ circle(20,-1,4,skin);
+
+ // Neck
+ ctx.fillStyle=skin;ctx.fillRect(-4,-26,8,8);
+
+ // Head
+ circle(0,-35,13,skin);
+
+ // Ears
+ circle(-13,-35,3,skin);circle(13,-35,3,skin);
+
+ // Hair
+ ctx.fillStyle=hair;
+ ctx.beginPath();
+ ctx.arc(0,-38,13,Math.PI,Math.PI*2);
+ ctx.lineTo(12,-35);
+ ctx.quadraticCurveTo(5,-48,-12,-35);
+ ctx.fill();
+
+ // Face
+ circle(-4,-35,1.5,"#28221e");
+ circle(4,-35,1.5,"#28221e");
+ line(-3,-28,3,-28,"#75473b",1.3);
+
+ // Hair highlights
+ line(-7,-43,-2,-47,"#ffffff22",1);
+ if(isPlayer){
+  ctx.strokeStyle="#7ee7ff";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,-35,16,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+
+ // Name label
+ if(!isPlayer){
+  ctx.font="bold 10px Arial";ctx.textAlign="center";
+  ctx.fillStyle="#0009";ctx.fillText(p.name,x+1,y-58);
+  ctx.fillStyle="#ffffff";ctx.fillText(p.name,x,y-59);
+ }
+}
+
+// EMPLOYEES
+const employees=[
+ ["Maya","Office Manager","Reviewing schedules","#b96b83","#39251f"],
+ ["Leo","Software Developer","Writing code","#4c7fae","#29221f"],
+ ["Priya","Marketing Director","Planning a campaign","#d49a50","#2c211d"],
+ ["Sam","Data Analyst","Analyzing reports","#4b957f","#31221e"],
+ ["Nora","Designer","Designing graphics","#926db9","#3b2924"],
+ ["Kai","IT Specialist","Fixing computers","#558ba3","#211d1b"],
+ ["Zoe","HR Manager","Checking employee records","#c87552","#51372a"],
+ ["Omar","Researcher","Researching AI tools","#8d9656","#30241f"]
+];
+
+const desks=[
+ [4,5],[10,5],[16,5],
+ [4,10],[10,10],[16,10],
+ [4,15],[10,15]
+];
+
+const staff=employees.map((e,i)=>{
+ const [dx,dy]=desks[i];
+ furniture.push({x:dx*TILE-40,y:dy*TILE-8,w:80,h:35,type:"desk"});
+ furniture.push({x:dx*TILE,y:dy*TILE+53,type:"chair"});
  return {
-  name:e[0],role:e[1],nature:e[2],task:e[3],line:e[4],
-  n:i,x:deskX,z:deskZ+.9,
-  homeX:deskX,homeZ:deskZ+.9,
-  model,furniture,met:false,bonks:0,away:false,
-  coffee:false,coffeeTimer:0
+  name:e[0],role:e[1],task:e[2],
+  color:e[3],hair:e[4],skin:"#d3a07d",
+  x:dx*TILE,y:dy*TILE+72,
+  homeX:dx*TILE,homeY:dy*TILE+72,
+  state:"Working",met:false,bonks:0,
+  breakTime:30+Math.random()*30,
+  phase:i,walking:false,frame:0
  };
 });
 
-// PLAYER
-const player=createCharacter(0x344e76,0xe8ac7c,0xff5d9e,3);
-scene.add(player);
-player.position.set(-3,0,8);
-
-let px=-3,pz=8;
-let walk=false;
-let cameraAngle=0;
-let cameraDistance=11;
-let cameraHeight=8;
-let dragging=false,lastPointer=null;
-let vx=0,vz=0;
-const keys={};
-
-const moveState={up:false,down:false,left:false,right:false};
-
-function bindMove(id,key){
- const el=$(id);
- el.addEventListener('pointerdown',e=>{
-  e.preventDefault();moveState[key]=true;el.setPointerCapture(e.pointerId);
- });
- const stop=()=>moveState[key]=false;
- el.addEventListener('pointerup',stop);
- el.addEventListener('pointercancel',stop);
- el.addEventListener('lostpointercapture',stop);
-}
-bindMove('up','up');
-bindMove('down','down');
-bindMove('left','left');
-bindMove('right','right');
-
-onkeydown=e=>{keys[e.key.toLowerCase()]=true};
-onkeyup=e=>{keys[e.key.toLowerCase()]=false};
-
-renderer.domElement.addEventListener('pointerdown',e=>{
- dragging=true;lastPointer={x:e.clientX,y:e.clientY};
- renderer.domElement.setPointerCapture(e.pointerId);
-});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(!dragging||!lastPointer)return;
- const dx=e.clientX-lastPointer.x;
- cameraAngle-=dx*.006;
- lastPointer={x:e.clientX,y:e.clientY};
-});
-renderer.domElement.addEventListener('pointerup',()=>{dragging=false;lastPointer=null});
-renderer.domElement.addEventListener('pointercancel',()=>{dragging=false;lastPointer=null});
-
-// PLANTS
-function plant(x,z){
- const pot=mat(0xb66a48);
- cylinder(scene,x,0,z,.28,.45,pot);
- for(let i=0;i<6;i++){
-  const leaf=sphere(scene,x+Math.sin(i)*.25,.8+(i%3)*.15,z+Math.cos(i)*.25,.25,M.green);
-  leaf.scale.set(.6,1.4,.6);
- }
-}
-plant(-23,-13);plant(-23,15);plant(24,-13);plant(24,15);
-
-// SERVER RACKS
-for(let i=0;i<4;i++){
- const x=14+i*2.3,z=-12;
- box(scene,x,.1,z,1.1,3.2,1.1,M.black);
- for(let j=0;j<5;j++){
-  box(scene,x, .45+j*.52,z+.57,.8,.04,.025,M.metal);
-  sphere(scene,x-.3,.5+j*.52,z+.6,.045,mat(0x42c8ff));
-  sphere(scene,x+.3,.5+j*.52,z+.6,.045,mat(0x4cdb83));
- }
-}
-
-// MEETING TABLE AND CHAIRS
-box(scene,-17,.9,13,5,.18,2.2,M.woodLight);
-for(let x of[-18.8,-17,-15.2]){
- for(let z of[11.7,14.3]){
-  box(scene,x,.4,z,.65,.8,.65,M.dark);
-  box(scene,x,.85,z,.65,.15,.65,M.wood);
- }
-}
-
-// FUN ROOM FURNITURE
-box(scene,15,.5,10,4,.25,2,M.wood);
-box(scene,15,1.2,10,1,.8,.2,M.red);
-box(scene,17,.1,12,1,.3,1,M.dark);
-
-// BALCONY: OPEN WALKWAY, GLASS RAILING
-for(let x=14;x<=25;x+=1){
- box(scene,x,1.1,17.5,.9,1.2,.12,M.glass);
-}
-for(let z=12;z<=17;z+=1){
- box(scene,25.5,1.1,z,.12,1.2,.9,M.glass);
-}
-box(scene,20,.08,15,10,.12,5,mat(0x9b9b8c));
-
-// BALCONY PLANTS
-plant(16,15);plant(23,14);
-
-// VIVIAN
-const lady=createCharacter(0xe0314f,0xffd9b3,0x8b2f3f,1);
-scene.add(lady);
-lady.position.set(21,0,14);
-
-// FUN ROOM WEAPONS
-const arms=['Whip','Squeaky hammer','Rubber chicken','Cream pie'];
-let wi=0,hit=null;
-
-const weaponColors=[0xb78b58,0xffcf4a,0xffa64b,0xffe4d3];
-const weaponModels=[];
-
-function createWeapon(i){
- const group=new THREE.Group();
- const handle=mat(0x68462c);
- const color=mat(weaponColors[i]);
- box(group,0,0,0,.12,.8,.12,handle);
- if(i===0){
-  const cord=cylinder(group,0,.55,0,.055,.85,color);
-  cord.rotation.z=.8;
- }else if(i===1){
-  box(group,0,.55,0,.75,.28,.3,color);
- }else if(i===2){
-  sphere(group,0,.6,0,.3,color);
-  box(group,0,.3,0,.13,.5,.12,mat(0xf0a24d));
- }else{
-  sphere(group,0,.6,0,.42,color);
-  for(let a=0;a<5;a++)sphere(group,Math.cos(a)*.3,.75,Math.sin(a)*.3,.12,mat(0xffffff));
- }
- return group;
-}
-arms.forEach((a,i)=>weaponModels.push(createWeapon(i)));
-
-let near=null,chat=null,part=0;
-let place='office';
-let guests=[];
-let puff=0;
-let nextCoffee=180;
-let coffeePerson=null;
-let coffeeDestination=null;
-
-const spots=[
- {x:14,z:8},
- {x:18,z:9},
- {x:21,z:11}
+// GUESTS
+const guests=[
+ {name:"Derek",x:29*TILE,y:7*TILE,color:"#9d5b50",hair:"#34231d",dialog:"I was told this office had free snacks. Where are they?"},
+ {name:"Brandon",x:37*TILE,y:12*TILE,color:"#588c9b",hair:"#29231e",dialog:"I'm supposed to be working, but I'm just hanging out."},
+ {name:"Chad",x:41*TILE,y:5*TILE,color:"#a08b48",hair:"#392a23",dialog:"This place is absolutely ridiculous."}
 ];
 
-function distance(x,z){return Math.hypot(px-x,pz-z)}
+const vivian={
+ name:"Vivian",x:35*TILE,y:25*TILE,color:"#9865a5",hair:"#38241f",
+ dialog:"The view is nice tonight. Don't tell the boss I'm out here.",
+ skin:"#d6a17d"
+};
 
-function areaName(){
- if(px>11&&pz>5&&pz<13)return "FUN ROOM";
- if(px>12&&pz>12)return "BALCONY";
- if(px>11&&pz< -7)return "SERVER ROOM";
- if(px< -10&&pz>8)return "MEETING ROOM";
- if(px>-10&&px<10&&pz>-7&&pz<7)return "MAIN OFFICE";
- return "CONNECTING HALLWAY";
+const people=[...staff,...guests,vivian];
+
+// SET UP FURNITURE
+furniture.push(
+ {x:30*TILE,y:3*TILE,w:3.5*TILE,h:1.1*TILE,type:"sofa",color:"#765488"},
+ {x:36*TILE,y:3*TILE,w:3.5*TILE,h:1.1*TILE,type:"sofa",color:"#426c82"},
+ {x:34*TILE,y:9*TILE,w:2.5*TILE,h:1.3*TILE,type:"table"},
+ {x:29*TILE,y:17*TILE,type:"plant"},
+ {x:42*TILE,y:18*TILE,type:"plant"},
+ {x:2*TILE,y:18*TILE,type:"plant"},
+ {x:22*TILE,y:18*TILE,type:"plant"}
+);
+
+// DRAW WALLS AND ROOMS
+function drawRoomDetails(){
+ // Balcony railings
+ ctx.strokeStyle="#9aaeb6";ctx.lineWidth=7;
+ ctx.beginPath();
+ ctx.moveTo(27*TILE,31*TILE);
+ ctx.lineTo(44*TILE,31*TILE);
+ ctx.moveTo(27*TILE,20*TILE);
+ ctx.lineTo(27*TILE,31*TILE);
+ ctx.stroke();
+ for(let x=28*TILE;x<44*TILE;x+=TILE){
+  line(x,30.8*TILE,x,31.5*TILE,"#b7c4c9",3);
+ }
+
+ // Interior walls
+ ctx.fillStyle="#e3dfd4";
+ ctx.fillRect(24*TILE,22,12,4*TILE);
+ ctx.fillRect(24*TILE,10*TILE,12,3*TILE);
+ ctx.fillRect(24*TILE,15*TILE,12,4*TILE);
+ ctx.fillRect(26*TILE,22,12,4*TILE);
+ ctx.fillRect(26*TILE,15*TILE,12,3*TILE);
+
+ // Hallway floor strips
+ ctx.fillStyle="#b0a99c";
+ ctx.fillRect(24*TILE,6*TILE,3*TILE,14*TILE);
+ ctx.fillRect(24*TILE,19*TILE,5*TILE,3*TILE);
+ ctx.fillRect(24*TILE,17*TILE,3*TILE,4*TILE);
 }
 
-// COLLISION WITH WALLS AND LARGE OBJECTS
-function blocked(x,z){
- if(x<-25||x>25||z<-17||z>17)return true;
+// INTERACTIONS
+function nearest(){
+ let found=null,best=100;
+ for(const p of people){
+  const d=Math.hypot(player.x-p.x,player.y-p.y);
+  if(d<best){best=d;found=p;}
+ }
+ return best<95?found:null;
+}
+function openDialog(name,message,buttons){
+ document.getElementById("dialogName").textContent=name;
+ document.getElementById("dialogText").textContent=message;
+ const area=document.getElementById("dialogActions");
+ area.innerHTML="";
+ buttons.forEach(b=>{
+  const btn=document.createElement("button");
+  btn.textContent=b.label;btn.onclick=b.action;area.appendChild(btn);
+ });
+ document.getElementById("dialog").style.display="block";
+ activeDialog=name;
+}
+function closeDialog(){
+ document.getElementById("dialog").style.display="none";
+ activeDialog=null;
+}
+function interact(){
+ if(activeDialog){closeDialog();return;}
+ const p=nearest();
+ if(!p){toast("Nobody close enough!");return;}
 
- // Internal partitions, with openings
- if(z< -6.8&&z> -7.3&&x> -20&&x< -1)return true;
- if(x< -18.7&&x> -19.3&&z> -6.5&&z<2)return true;
- if(x<-.7&&x> -1.3&&z> -6.5&&z<2)return true;
-
- if(z< -8.8&&z> -9.3&&x>12&&x<24)return true;
- if(x<12.3&&x>11.7&&z> -8&&z< -3)return true;
- if(x<24.3&&x>23.7&&z> -8&&z< -3)return true;
-
- if(z>9.7&&z<10.3&&x> -23&&x< -10)return true;
- if(x< -22.7&&x> -23.3&&z>11&&z<16)return true;
-
- if(z>4.7&&z<5.3&&x>14&&x<26)return true;
- if(x>19.7&&x<20.3&&z>5.5&&z<12)return true;
-
- return false;
+ if(staff.includes(p)){
+  meetings++;p.met=true;
+  openDialog(p.name+" — "+p.role,
+   p.name+": "+p.task+".",
+   [
+    {label:"Tell me more",action:()=>{
+     closeDialog();
+     openDialog(p.name,p.name+": "+p.task+". Everything is coming along nicely!",[
+      {label:"Nice!",action:closeDialog},
+      {label:"Goodbye",action:closeDialog}
+     ]);
+     say(p.task);
+    }},
+    {label:"Goodbye",action:closeDialog}
+   ]);
+  say(p.name+". "+p.task);
+ }else if(p===vivian){
+  openDialog("Vivian",p.dialog,[
+   {label:"What's out here?",action:()=>{closeDialog();say("Just enjoying the night.");}},
+   {label:"Use bong",action:()=>{closeDialog();smoke();}},
+   {label:"Goodbye",action:closeDialog}
+  ]);
+  say(p.dialog);
+ }else{
+  openDialog(p.name,p.dialog,[
+   {label:"Say hello",action:()=>{closeDialog();say("Hey there!");}},
+   {label:"Goodbye",action:closeDialog}
+  ]);
+  say(p.dialog);
+ }
+ updateStats();sound(520);
 }
 
-function closeChat(){
- chat=null;
- $('dialog').style.display='none';
- if(window.speechSynthesis)speechSynthesis.cancel();
+function switchWeapon(){
+ weaponIndex=(weaponIndex+1)%weapons.length;
+ toast("Equipped: "+weapons[weaponIndex]);
+ sound(650);
 }
+function bonk(){
+ let target=null,best=105;
+ guests.forEach(g=>{
+  const d=Math.hypot(player.x-g.x,player.y-g.y);
+  if(d<best){best=d;target=g;}
+ });
+ if(!target){toast("Get closer to a guest!");return;}
+ target.bonks++;bonks++;
+ target.hit=0.5;
+ toast(weapons[weaponIndex]+" BONK! "+target.name);
+ sound(weaponIndex===1?250:180,.2);
+ say("Hey!");
+ updateStats();
+}
+function smoke(){
+ toast("Vivian takes a puff... *poof*");
+ sound(190,.3);
+ for(let i=0;i<8;i++){
+  smokeParticles.push({
+   x:vivian.x+Math.random()*25-12,
+   y:vivian.y-55,
+   r:5+Math.random()*6,
+   life:1.5
+  });
+ }
+}
+const smokeParticles=[];
 
-function speak(text,n){
+// SOUND
+function sound(freq=450,duration=.12){
+ if(muted)return;
+ try{
+  const ac=new(window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=freq;
+  g.gain.setValueAtTime(.07,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+duration);
+  o.connect(g);g.connect(ac.destination);
+  o.start();o.stop(ac.currentTime+duration);
+  setTimeout(()=>ac.close(),500);
+ }catch(e){}
+}
+function say(message){
  if(muted||!window.speechSynthesis)return;
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);
- u.lang='en-US';
- u.pitch=[1.4,.8,1.6,.6,1.2,1,1.5,.7][n];
- u.rate=[1,.9,1.1,.95,1.15,.85,1.05,1.1][n];
- speechSynthesis.speak(u);
+ const u=new SpeechSynthesisUtterance(message);
+ u.rate=1;u.pitch=1.05;speechSynthesis.speak(u);
 }
 
-$('talk').onclick=()=>{
- if(!near)return;
- chat=near;
- chat.met=true;
- part=0;
- $('who').textContent=chat.name+' — '+chat.role;
- $('say').textContent='“'+chat.line+'”';
- $('dialog').style.display='block';
- $('met').textContent='Team met: '+emps.filter(e=>e.met).length+'/8';
- tone(660,.1,.05);
- speak(chat.line,chat.n);
-};
-
-$('more').onclick=()=>{
- if(!chat)return;
- const lines=more[chat.n];
- const text=part%2===0
-  ?'Personality: '+chat.nature+'. Current task: '+chat.task+'.'
-  :lines[(Math.floor(part/2))%lines.length];
- part++;
- $('say').textContent='“'+text+'”';
- tone(520,.07,.05);
- speak(text,chat.n);
-};
-
-$('bye').onclick=()=>{
- closeChat();
- tone(440,.08,.05);
-};
-
-// SOUND SYSTEM
-let AC=null,muted=false,noiseBuf=null;
-
-function unlock(){
- if(!AC){
-  const C=window.AudioContext||window.webkitAudioContext;
-  if(!C)return;
-  AC=new C();
-  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
-  const d=noiseBuf.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- }
- if(AC.state==='suspended')AC.resume();
-}
-
-function tone(f,dur,vol,type='square',delay=0){
- if(!AC||muted)return;
- const o=AC.createOscillator();
- const gain=AC.createGain();
- const start=AC.currentTime+delay;
- o.type=type;o.frequency.value=f;
- gain.gain.setValueAtTime(vol,start);
- gain.gain.exponentialRampToValueAtTime(.001,start+dur);
- o.connect(gain);gain.connect(AC.destination);
- o.start(start);o.stop(start+dur);
-}
-
-function noise(f,dur,vol,delay=0){
- if(!AC||muted||!noiseBuf)return;
- const s=AC.createBufferSource();
- const filter=AC.createBiquadFilter();
- const gain=AC.createGain();
- const start=AC.currentTime+delay;
- s.buffer=noiseBuf;
- filter.type='bandpass';filter.frequency.value=f;
- gain.gain.setValueAtTime(vol,start);
- gain.gain.exponentialRampToValueAtTime(.001,start+dur);
- s.connect(filter);filter.connect(gain);gain.connect(AC.destination);
- s.start(start,Math.random()*.5,dur);
-}
-
-$('mute').onclick=()=>{
- unlock();muted=!muted;
- $('mute').textContent=muted?'🔇 Muted':'🔊 Sound';
- if(muted&&window.speechSynthesis)speechSynthesis.cancel();
-};
-
-addEventListener('pointerup',unlock);
-addEventListener('keydown',unlock);
-addEventListener('click',unlock);
-
-// EMPLOYEE COFFEE BREAKS
-function startCoffee(){
- const available=emps.filter(e=>e!==near&&e!==chat&&!e.away);
- if(!available.length)return;
- coffeePerson=available[Math.floor(Math.random()*available.length)];
- coffeePerson.coffee=true;
- coffeeDestination={x:9,z:0};
-}
-
-function updateCoffee(dt){
- if(!coffeePerson){
-  nextCoffee-=dt;
-  if(nextCoffee<=0){startCoffee();nextCoffee=240;}
-  return;
- }
- const e=coffeePerson;
- const dx=coffeeDestination.x-e.x;
- const dz=coffeeDestination.z-e.z;
- const d=Math.hypot(dx,dz);
- if(d>.2){
-  e.x+=dx/d*.025*dt;
-  e.z+=dz/d*.025*dt;
-  e.model.position.set(e.x,0,e.z);
-  e.model.rotation.y=Math.atan2(dx,dz);
- }else{
-  e.coffeeTimer+=dt;
-  if(e.coffeeTimer>150){
-   e.coffee=true;
-   coffeeDestination={x:e.homeX,z:e.homeZ};
-   if(Math.hypot(e.homeX-e.x,e.homeZ-e.z)<.3){
-    e.x=e.homeX;e.z=e.homeZ;
-    e.model.position.set(e.x,0,e.z);
-    e.coffee=false;e.coffeeTimer=0;
-    coffeePerson=null;nextCoffee=300;
+// STAFF BREAKS
+function updateStaff(dt){
+ for(const p of staff){
+  p.breakTime-=dt;
+  if(p.breakTime<=0&&p.state==="Working"){
+   p.state="Coffee break";
+   p.targetX=23*TILE;
+   p.targetY=8*TILE;
+  }
+  if(p.state==="Coffee break"||p.state==="Returning"){
+   const tx=p.state==="Coffee break"?p.targetX:p.homeX;
+   const ty=p.state==="Coffee break"?p.targetY:p.homeY;
+   const dx=tx-p.x,dy=ty-p.y;
+   const d=Math.hypot(dx,dy);
+   if(d>4){
+    p.x+=dx/d*65*dt;
+    p.y+=dy/d*65*dt;
+    p.walking=true;
+    p.frame+=dt;
+   }else if(p.state==="Coffee break"){
+    p.state="Returning";
+   }else{
+    p.state="Working";
+    p.breakTime=35+Math.random()*40;
+    p.walking=false;
    }
   }
  }
 }
 
-// FUN ROOM AND BALCONY INTERACTIONS
-function bonk(i){
- const e=guests[i];
- if(!e)return;
- e.bonks++;
- hit={employee:e,until:performance.now()+900};
- const sounds=[
-  ()=>noise(3000,.09,.5),
-  ()=>{tone(900,.12,.1);tone(500,.15,.1,'square',.12)},
-  ()=>tone(700,.3,.1,'sawtooth'),
-  ()=>noise(500,.25,.4)
- ];
- sounds[wi]();
-}
-
-function refreshGuests(){
- guests=emps.filter(e=>e!==coffeePerson).slice(0,3);
- guests.forEach((e,i)=>{
-  e.away=true;
-  e.funIndex=i;
- });
-}
-
-function enterFun(){
- place='fun';
- refreshGuests();
- px=13;pz=7;
- closeChat();
-}
-function enterOffice(){
- place='office';
- emps.forEach(e=>e.away=false);
- px=10;pz=2;
- guests=[];
- closeChat();
-}
-function enterBalcony(){
- place='deck';
- px=19;pz=13;
- closeChat();
-}
-function enterFunFromDeck(){
- place='fun';px=20;pz=12;
-}
-
-function currentAction(){
- if(place==='office'){
-  if(distance(10,2)<2)return ['Enter fun room',enterFun];
-  if(distance(-16,12)<2)return ['Meeting room',()=>{px=-17;pz=13}];
-  if(distance(17,-12)<2)return ['Server room',()=>{px=17;pz=-5}];
+// PLAYER MOVEMENT
+function updatePlayer(dt){
+ let x=0,y=0;
+ if(keys.w||keys.arrowup)y--;
+ if(keys.s||keys.arrowdown)y++;
+ if(keys.a||keys.arrowleft)x--;
+ if(keys.d||keys.arrowright)x++;
+ x+=joystick.x;y+=joystick.y;
+ const length=Math.hypot(x,y);
+ if(length>1){x/=length;y/=length;}
+ player.walking=length>.1;
+ if(player.walking){
+  player.x+=x*player.speed*dt;
+  player.y+=y*player.speed*dt;
+  player.frame+=dt;
+  player.direction=Math.atan2(y,x);
  }
- if(place==='fun'){
-  if(distance(12,7)<2)return ['Back to office',enterOffice];
-  if(distance(21,13)<2)return ['Go to balcony',enterBalcony];
-  const i=spots.findIndex(s=>distance(s.x,s.z)<1.8);
-  if(i>=0&&guests[i])return ['Use '+arms[wi],()=>bonk(i)];
- }
- if(place==='deck'){
-  if(distance(19,11)<2)return ['Back to fun room',enterFunFromDeck];
-  if(distance(21,14)<2)return ['Talk to Vivian',()=>{
-   chat={
-    name:'Vivian',role:'Balcony visitor',n:3,
-    line:'Hey! Nice view from up here.',
-    nature:'Relaxed and mysterious',
-    task:'Enjoying the balcony',
-    met:true
-   };
-   $('who').textContent='Vivian';
-   $('say').textContent='“'+chat.line+'”';
-   $('dialog').style.display='block';
-   speak(chat.line,3);
-  }];
-  if(distance(16,14)<2)return ['Hit the bong',()=>{
-   puff=performance.now()+5000;
-   for(let i=0;i<16;i++)tone(120+Math.random()*200,.08,.08,'sine',i*.07);
-  }];
- }
- return null;
-}
 
-$('action').onclick=()=>{
- unlock();
- const a=currentAction();
- if(a)a[1]();
-};
-$('weapon').onclick=()=>{
- unlock();wi=(wi+1)%4;
- $('weapon').textContent='Weapon: '+arms[wi];
- tone(600,.06,.06);
-};
+ player.x=Math.max(35,Math.min(world.width-35,player.x));
+ player.y=Math.max(35,Math.min(world.height-35,player.y));
 
-// DASHBOARD
-function report(){
- const html=emps.map(e=>`
- <div class="employeeCard">
- <b>${e.name}</b> — ${e.role}<br>
- Personality: ${e.nature}<br>
- Task: ${e.task}<br>
- Location: ${e.away?'Fun room':e===coffeePerson?'Coffee break':'Office'}<br>
- Met: ${e.met?'Yes':'No'}<br>
- Bonks: ${e.bonks}
- </div>`).join('');
- $('dashboardContent').innerHTML=`
- <p>Employees met: ${emps.filter(e=>e.met).length}/8</p>
- <p>Current area: ${areaName()}</p>
- <p>Current weapon: ${arms[wi]}</p>
- <p>Balcony visitor: Vivian</p>
- <h3>Employees</h3>${html}`;
- $('dashboard').style.display='block';
-}
-$('dashboardBtn').onclick=report;
-$('closeDashboard').onclick=()=>{$('dashboard').style.display='none'};
-
-// PLAYER UPDATE
-let lastTime=performance.now();
-let steps=0;
-let t=0;
-
-function update(dt){
- t+=dt;
- const forward=(keys.w||keys.arrowup||moveState.up?1:0)-(keys.s||keys.arrowdown||moveState.down?1:0);
- const sideways=(keys.d||keys.arrowright||moveState.right?1:0)-(keys.a||keys.arrowleft||moveState.left?1:0);
-
- const len=Math.hypot(forward,sideways);
- walk=len>0;
- if(walk){
-  const speed=.085*dt;
-  const angle=cameraAngle;
-  const dx=(sideways*Math.cos(angle)+forward*Math.sin(angle))*speed;
-  const dz=(forward*Math.cos(angle)-sideways*Math.sin(angle))*speed;
-  if(!blocked(px+dx,pz))px+=dx;
-  if(!blocked(px,pz+dz))pz+=dz;
-  player.rotation.y=Math.atan2(dx,dz);
-  steps+=dt;
-  if(steps>300){noise(300,.08,.15);steps=0}
- }
- player.position.set(px,0,pz);
- player.position.y=walk?Math.abs(Math.sin(t*.025))*.06:0;
-
- updateCoffee(dt);
-
- // Employees animate and coffee routines
- emps.forEach((e,i)=>{
-  if(e!==coffeePerson&&!e.away){
-   e.model.position.y=.015+Math.sin(t*.025+i)*.015;
+ // Prevent walking through outer and interior walls.
+ const radius=13;
+ for(const w of walls){
+  if(player.x+radius>w.x&&player.x-radius<w.x+w.w&&
+     player.y+radius>w.y&&player.y-radius<w.y+w.h){
+   if(x>0)player.x=w.x-radius;
+   if(x<0)player.x=w.x+w.w+radius;
+   if(y>0)player.y=w.y-radius;
+   if(y<0)player.y=w.y+w.h+radius;
   }
- });
-
- // Find nearby employee
- near=null;
- if(place==='office'){
-  let best=2.1;
-  for(const e of emps){
-   if(e.away||e===coffeePerson)continue;
-   const d=Math.hypot(px-e.x,pz-e.z);
-   if(d<best){best=d;near=e}
-  }
- }
- $('talk').disabled=!near||place!=='office';
- if(chat&&chat!=='Vivian'&&chat!==near)closeChat();
-
- // Update labels
- $('area').textContent=areaName();
-
- const a=currentAction();
- $('action').style.display=a?'block':'none';
- if(a)$('action').textContent=a[0];
- $('weapon').style.display=place==='fun'?'block':'none';
- $('talk').style.display=place==='office'?'block':'none';
-
- if(place==='office')$('hint').textContent='WASD / arrows to move · Find employees to talk';
- else $('hint').textContent='Explore the connected studio · Move freely';
-
- if(puff>performance.now()){
-  // Smoke particles are drawn in the scene below
  }
 }
 
 // CAMERA
-const cameraTarget=new THREE.Vector3();
 function updateCamera(){
- const target=new THREE.Vector3(px,1.1,pz);
- const x=target.x+Math.sin(cameraAngle)*cameraDistance;
- const z=target.z+Math.cos(cameraAngle)*cameraDistance;
- const desired=new THREE.Vector3(x,cameraHeight,z);
- camera.position.lerp(desired,.09);
- camera.lookAt(target);
+ camera.x=player.x-W/2;
+ camera.y=player.y-H/2;
+ camera.x=Math.max(0,Math.min(world.width-W,camera.x));
+ camera.y=Math.max(0,Math.min(world.height-H,camera.y));
 }
 
-// NAME LABELS
-function makeNameSprite(text){
- const canvas=document.createElement('canvas');
- canvas.width=256;canvas.height=64;
- const c=canvas.getContext('2d');
- c.fillStyle='rgba(18,30,45,.85)';
- c.fillRect(0,0,256,64);
- c.fillStyle='white';c.font='bold 30px Arial';c.textAlign='center';
- c.fillText(text,128,42);
- const texture=new THREE.CanvasTexture(canvas);
- const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
- sprite.scale.set(2, .5, 1);
- return sprite;
-}
+// MAIN DRAW
+function render(){
+ ctx.clearRect(0,0,W,H);
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
 
-emps.forEach(e=>{
- const s=makeNameSprite(e.name);
- s.position.set(0,3,0);
- e.model.add(s);
-});
+ floor();
+ drawWindows();
+ drawDecor();
+ drawFurniture();
+ drawRoomDetails();
 
-// FUN ROOM CHARACTER MODELS
-function updateFunPeople(){
- emps.forEach((e,i)=>{
-  e.model.visible=!e.away;
- });
- guests.forEach((e,i)=>{
-  e.model.visible=true;
-  const s=spots[i];
-  e.model.position.set(s.x,0,s.z);
-  if(hit&&hit.employee===e&&performance.now()<hit.until){
-   e.model.rotation.z=Math.sin(t*.1)*.5;
-  }else e.model.rotation.z=0;
- });
-}
-
-// Smoke effect
-const smokeMat=new THREE.MeshBasicMaterial({color:0xe8e8e8,transparent:true,opacity:.35});
-const smoke=[];
-for(let i=0;i<12;i++){
- const p=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),smokeMat.clone());
- scene.add(p);p.visible=false;smoke.push(p);
-}
-function updateSmoke(){
- const active=place==='deck'&&puff>performance.now();
- smoke.forEach((p,i)=>{
-  p.visible=active;
-  if(active){
-   p.position.set(16+Math.sin(t*.02+i)*.3,1.3+(t*.002+i*.12)%2,14);
-   p.scale.setScalar(.7+((t+i*20)%80)/100);
-   p.material.opacity=.28;
+ // Employees and visitors
+ const ordered=[...staff,...guests,vivian,player].sort((a,b)=>a.y-b.y);
+ ordered.forEach(p=>{
+  if(p.hit!==undefined&&p.hit>0){
+   p.hit-=1/60;
+   ctx.save();ctx.translate(p.x,p.y);
+   ctx.rotate(Math.sin(time*30)*.15);
+   ctx.translate(-p.x,-p.y);
+   drawCharacter(p);
+   ctx.restore();
+  }else{
+   drawCharacter(p,p===player);
   }
  });
-}
 
-// MAIN LOOP
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min(40,now-lastTime);
- lastTime=now;
- update(dt);
- updateCamera();
- updateFunPeople();
- updateSmoke();
+ // Smoke particles
+ smokeParticles.forEach(p=>{
+  circle(p.x-camera.x,p.y-camera.y,p.r,"#dce4e8aa");
+ });
 
- // Slight monitor glow
- if(Math.floor(now/1500)%2===0){
-  M.screen.emissiveIntensity=1.1;
- }else{
-  M.screen.emissiveIntensity=.8;
+ // Interaction indicator
+ const n=nearest();
+ if(n){
+  circle(n.x,n.y-65,4,"#83eaff");
+  text("INTERACT",n.x,n.y-77,10,"#ffffff");
  }
 
- renderer.render(scene,camera);
+ // World lighting overlay
+ const glow=ctx.createRadialGradient(
+  player.x,player.y,60,player.x,player.y,650
+ );
+ glow.addColorStop(0,"#ffffff00");
+ glow.addColorStop(1,"#09101b38");
+ ctx.fillStyle=glow;
+ ctx.fillRect(camera.x,camera.y,W,H);
+
+ ctx.restore();
+
+ // Small location label
+ let area="MAIN OFFICE";
+ if(player.x>26*TILE&&player.y<17*TILE)area="FUN ROOM";
+ if(player.x>26*TILE&&player.y>19*TILE)area="BALCONY";
+ text(area,W/2,25,11,"#ffffffcc");
 }
-requestAnimationFrame(animate);
 
-function resize(){
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+// DASHBOARD
+function updateStats(){
+ document.getElementById("stats").textContent=
+ "Employees: 8 | Meetings: "+meetings+" | Bonks: "+bonks;
+ const list=document.getElementById("staffList");
+ list.innerHTML="";
+ staff.forEach(p=>{
+  const row=document.createElement("div");
+  row.className="employeeRow";
+  row.innerHTML="<b>"+p.name+"</b> — "+p.role+
+   "<br><span style='color:#a9c2db'>"+p.state+": "+p.task+"</span>";
+  list.appendChild(row);
+ });
+ guests.forEach(p=>{
+  const row=document.createElement("div");
+  row.className="employeeRow";
+  row.innerHTML="<b>"+p.name+"</b> — Guest<br>Bonks: "+p.bonks;
+  list.appendChild(row);
+ });
 }
-addEventListener('resize',resize);
+function toggleDashboard(){
+ const d=document.getElementById("dashboard");
+ d.style.display=d.style.display==="block"?"none":"block";
+ updateStats();
+}
+function toggleMute(){
+ muted=!muted;
+ document.getElementById("muteBtn").textContent=muted?"SOUND OFF":"SOUND ON";
+ if(muted&&speechSynthesis)speechSynthesis.cancel();
+}
+let toastTimer;
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.style.display="none",1800);
+}
 
-// Initial camera position
-updateCamera();
-$('weapon').textContent='Weapon: '+arms[wi];
+// INITIALIZE
+drawBuilding();
 
-})();
+let last=performance.now();
+function loop(now){
+ const dt=Math.min((now-last)/1000,.05);
+ last=now;time+=dt;
+
+ updatePlayer(dt);
+ updateStaff(dt);
+ updateCamera();
+
+ smokeParticles.forEach(p=>{
+  p.y-=dt*20;p.x+=dt*5;p.life-=dt;
+  p.r+=dt*3;
+ });
+ for(let i=smokeParticles.length-1;i>=0;i--){
+  if(smokeParticles[i].life<=0)smokeParticles.splice(i,1);
+ }
+
+ render();
+ requestAnimationFrame(loop);
+}
+updateStats();
+requestAnimationFrame(loop);
+toast("Welcome to your office!");
+
 </script>
 </body>
 </html>
