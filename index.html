@@ -172,8 +172,41 @@ function draw(){
 let last=0,acc=0;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>16.6){update();acc-=16.6}draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+
+/* ---------- face fix ---------- */
 const oldPerson=person;
 person=(x,y,p,walk,sit)=>oldPerson(x,y-(sit?8:0),p,walk,sit);
+
+/* ---------- coffee breaks ---------- */
+let goer=null,route=[],leg=0,pos={x:0,y:0},pause=0,nextTrip=180,moving=false;
+const walker={k:0,draw(){if(goer)person(...iso(pos.x,pos.y),goer,moving,false)}};
+things.push(walker);
+emps.forEach((e,i)=>{things[i*2].draw=()=>{
+ box(e.x+.65,e.y-.65,0,.7,.15,28,'#d9485f');
+ if(e===goer)return;
+ person(...iso(e.x+1,e.y-.25,2),e,false,true);
+ const[a,b]=iso(e.x+1,e.y-.25,42);
+ if(!e.met){R(a-3,b-8,7,10,OUT);R(a-1,b-7,3,5,'#ffd75e');R(a-1,b-1,3,2,'#ffd75e')}
+}});
+const oldUpdate=update;
+update=()=>{
+ oldUpdate();
+ if(!goer&&--nextTrip<=0){
+  const e=emps[Math.random()*8|0];
+  if(e!==near){
+   const s=[e.x+1,e.y-.25],a=[e.x+2.65,e.y-.25],b=[a[0],1.3],c=[10.1,1.3];
+   goer=e;route=[a,b,c,b,a,s];leg=0;pos={x:s[0],y:s[1]};
+  }
+ }
+ if(!goer)return;
+ if(near===goer){near=null;$('talk').disabled=true;close()}
+ moving=pause<=0;
+ if(!moving){pause--;return}
+ const[tx,ty]=route[leg],dx=tx-pos.x,dy=ty-pos.y,d=Math.hypot(dx,dy);
+ if(d>.03){pos.x+=dx/d*.03;pos.y+=dy/d*.03}
+ else{if(leg===2)pause=150;if(++leg===route.length){goer=null;nextTrip=240}}
+ walker.k=pos.x+pos.y;
+};
 </script>
 </body>
 </html>
