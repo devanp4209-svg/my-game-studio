@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>My Pixel Game Studio V3</title>
+<title>My Pixel Game Studio</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#241b35;color:#fff4dc;font:14px/1.4 ui-monospace,monospace;touch-action:none;user-select:none}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
@@ -18,7 +18,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="ui" id="top"><span>🎮 Pixel Studio v3</span><span id="met">Team met: 0/8</span></div>
+<div class="ui" id="top"><span>🎮 Pixel Studio v4</span><span id="met">Team met: 0/8</span></div>
 <div class="ui" id="box"><b id="who"></b><div id="say"></div><button id="more">Tell me more</button><button id="bye">Bye</button></div>
 <div id="hint">Drag to walk</div>
 <button class="ui" id="talk" disabled>Talk</button>
@@ -259,6 +259,79 @@ update=()=>{
  if(t%1200===600){printing=t+150;const v=nearness(6,1);for(let i=0;i<12;i++){noise(900+i%2*500,.1,.18*v,i*.18);tone(110,.1,.025*v,'sawtooth',i*.18)}tone(1200,.2,.04*v,'sine',2.3)}
  if(wasChat&&!chat&&window.speechSynthesis)speechSynthesis.cancel();
  wasChat=chat;
+};
+
+/* ---------- fun room, balcony, dashboard ---------- */
+let place='office',wi=0,hit=null,puff=0,openAt=0,guests=[];
+const arms=['Whip','Squeaky hammer','Rubber chicken','Cream pie'];
+emps.forEach((e,i)=>{e.bonks=0;const d=things[i*2].draw;things[i*2].draw=()=>e.away?box(e.x+.65,e.y-.65,0,.7,.15,28,'#d9485f'):d()});
+things.push({k:7,draw(){faceX(0,6.7,1.1,0,50,OUT);faceX(0,6.8,.9,0,46,'#ff9f43');faceX(0,7.5,.1,20,4,'#fff0c8')}});
+const lady={n:3,skin:skins[0],hair:'#8b2f3f',shirt:'#e0314f',style:1};
+function mk(txt,css){const b=document.createElement('button');b.className='ui';b.textContent=txt;b.style.cssText=css+';padding:10px 14px;font:bold 14px monospace;display:none';document.body.appendChild(b);return b}
+const act=mk('','right:16px;bottom:96px'),swap=mk('Switch weapon','right:16px;bottom:24px');
+const dash=document.createElement('div');dash.className='ui';dash.style.cssText='left:8px;right:8px;top:8px;bottom:8px;overflow:auto;touch-action:pan-y;padding:12px;display:none;z-index:9';document.body.appendChild(dash);
+dash.onclick=e=>{if(e.target.id==='x')dash.style.display='none'};
+function go(p,x,y){place=p;me.x=x;me.y=y;hit=null;close();near=null;emps.forEach(e=>e.away=false);
+ if(p==='fun'){guests=emps.filter(e=>e!==goer).sort(()=>Math.random()-.5).slice(0,3);guests.forEach(e=>e.away=true)}else guests=[]}
+const spots=[[2,3],[4.5,2.5],[3,5.5]];
+const dist=(x,y)=>Math.hypot(me.x-x,me.y-y);
+function action(){
+ if(place==='office')return dist(.8,7.2)<1&&['Enter fun room',()=>go('fun',6,6)];
+ if(place==='fun'){if(dist(1,6.5)<1.2)return['Back to office',()=>go('office',1,7.2)];
+  if(dist(6,1)<1.2)return['Go to balcony',()=>go('deck',5,5)];
+  const i=spots.findIndex(s=>dist(...s)<1.4);return i>=0&&guests[i]&&['Use '+arms[wi],()=>bonk(i)]}
+ if(dist(1,5)<1.2)return['Back inside',()=>go('fun',6,1.6)];
+ return dist(3.4,2.6)<1.6&&['Hit the bong',()=>{puff=t+100;openAt=t+100;for(let i=0;i<16;i++)tone(120+Math.random()*200,.08,.08,'sine',i*.07)}]}
+function bonk(i){const e=guests[i];e.bonks++;hit={i,until:t+45};
+ if(wi===0)noise(3000,.09,.5);else if(wi===1){tone(900,.12,.1);tone(500,.15,.1,'square',.12)}else if(wi===2)tone(700,.3,.1,'sawtooth');else noise(500,.25,.4)}
+act.onclick=()=>{unlock();const a=action();if(a)a[1]()};
+swap.onclick=()=>{unlock();wi=(wi+1)%4;tone(600,.06,.06)};
+function report(){
+ const where=e=>e.away?'Fun room':e===goer?'Coffee run':'Office';
+ dash.innerHTML='<button id="x">Close</button><h3>Studio dashboard</h3><p>Office: '+emps.filter(e=>!e.away).length+' · Fun room: '+guests.length+' · Balcony: you and Vivian</p>'+
+ emps.map(e=>'<p><b>'+e.name+'</b>, '+e.role+'<br>Where: '+where(e)+'<br>Task: '+e.task+'<br>Bonks: '+e.bonks+' · Met: '+(e.met?'yes':'no')+'</p>').join('');
+ dash.style.display='block'}
+const roomUpdate=update;
+update=()=>{
+ if(place==='office'){roomUpdate();if(near&&near.away){near=null;$('talk').disabled=true}}
+ else{const s=[me.x,me.y,vx,vy];me.x=me.y=11.6;vx=vy=0;roomUpdate();[me.x,me.y,vx,vy]=s;
+  const dx=vx+!!keys.ArrowRight-!!keys.ArrowLeft,dy=vy+!!keys.ArrowDown-!!keys.ArrowUp,len=Math.hypot(dx,dy);me.walk=len>.2;near=null;
+  if(me.walk){const gx=dx/2+dy,gy=dy-dx/2,l=Math.hypot(gx,gy),sp=.05*Math.min(1,len),c=v=>Math.max(.5,Math.min(6.6,v));
+   me.x=c(me.x+gx/l*sp);me.y=c(me.y+gy/l*sp);if(t%18===0)noise(300,.08,.25)}}
+ const a=action();act.style.display=a&&!chat?'block':'none';if(a)act.textContent=a[0];
+ swap.style.display=place==='fun'?'block':'none';$('talk').style.display=place==='office'?'block':'none';
+ if(openAt&&t>=openAt){openAt=0;if(place==='deck')report()}
+};
+const label=(s,x,y,z)=>{const[a,b]=iso(x,y,z);g.font='bold 8px monospace';g.textAlign='center';g.fillStyle=OUT;const w=g.measureText(s).width+6;g.fillRect(a-w/2,b-8,w,11);g.fillStyle='#fff4dc';g.fillText(s,a,b)};
+const officeDraw=draw;
+draw=()=>{
+ if(place==='office'){officeDraw();if(dist(.8,7.2)>=1)label('Fun room',0,7.2,58);return}
+ camX=0;camY=0;const[px,py]=iso(me.x,me.y);camX=Math.round(px-cv.width/2);camY=Math.round(py-cv.height*.55);
+ R(0,0,cv.width,cv.height,place==='fun'?'#241b35':'#151a45');
+ const list=[{k:me.x+me.y,draw(){person(...iso(me.x,me.y),me,me.walk,false)}}],put=(k,draw)=>list.push({k,draw});
+ if(place==='fun'){
+  faceX(0,0,7,0,70,'#8c3f5d');faceY(0,0,7,0,70,'#a84d6b');
+  for(let x=0;x<7;x++)for(let y=0;y<7;y++)flat(x,y,1,1,(x+y)%2?'#3d3552':'#4b4264');
+  // weapon wall
+  faceX(0,1,3.6,18,40,'#6b4330');faceX(0,1.4,.1,25,26,'#222');faceX(0,1.4,.6,25,3,'#222');faceX(0,2.4,.15,22,22,'#ffd75e');faceX(0,2.2,.6,44,10,'#ff5d73');faceX(0,3.3,.5,28,14,'#fff176');faceX(0,3.4,.15,42,7,'#ff9f43');
+  faceX(0,6,1,0,46,'#ff9f43');faceY(5.5,0,1,0,46,'#1d2456');
+  label('Office',0,6.5,56);label('Balcony',6,0,56);
+  guests.forEach((e,i)=>{const[x,y]=spots[i],on=hit&&hit.i===i&&t<hit.until;
+   put(x+y,()=>{person(...iso(x,y,on?Math.abs(Math.sin(t/4))*8:0),e,false,false);
+    if(on){label(['Yikes!','SQUEAK!','Bawk!','Splat!'][wi],x,y,46);const[a,b]=iso(x,y,34);for(let s=0;s<4;s++)R(a+Math.cos(t/6+s*1.6)*12,b+Math.sin(t/6+s*1.6)*5,3,3,wi===3?'#fff':'#ffd75e')}
+    else label(e.name,x,y,40)})});
+ }else{
+  for(let i=0;i<40;i++)R((i*53)%cv.width,(i*31)%(cv.height*.6),1,1,'#fff');
+  R(cv.width-40,30,14,14,'#fff0c8');
+  for(let x=0;x<7;x++)for(let y=0;y<7;y++){flat(x,y,1,1,x%2?'#9c6340':'#a86c46');flat(x,y,.05,1,'#6b4330')}
+  for(let i=0;i<=7;i+=.7){box(i,0,0,.1,.1,20,'#d8d4e8');box(0,i,0,.1,.1,20,'#d8d4e8')}
+  box(0,0,20,7,.12,3,'#fff4dc');box(0,0,20,.12,7,3,'#fff4dc');
+  faceX(0,4.5,1,0,34,'#ff9f43');label('Inside',0,5,44);
+  put(5.2,()=>{person(...iso(2.6,2.6),lady,false,false);label('Vivian',2.6,2.6,40)});
+  put(6.3,()=>{box(3.2,2.6,0,.8,.8,10,'#6b4330');box(3.48,2.88,10,.25,.25,7,'#4fc3f7');box(3.56,2.96,17,.1,.1,14,'#a8e6ff');box(3.73,2.9,14,.2,.08,2,'#ffd75e')});
+  if(t<puff)put(99,()=>{for(let i=0;i<9;i++){const p=(100-(puff-t)+i*9)%60,[a,b]=iso(me.x,me.y,20+p*.7);R(a+Math.sin(i+t/10)*8,b,3+p/10,3+p/12,'#fff7')}});
+ }
+ list.sort((a,b)=>a.k-b.k).forEach(o=>o.draw());
 };
 </script>
 </body>
