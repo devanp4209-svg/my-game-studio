@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>My Game Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171b20;color:#eee;font-family:Arial;overflow:hidden}
+header{height:48px;background:#252c34;padding:14px;font-weight:bold;display:flex;justify-content:space-between}
+#game{display:block;width:100%;height:calc(100dvh - 48px - 145px);background:#777}
+.panel{position:absolute;top:60px;left:10px;background:#202831;border:1px solid #58616b;border-radius:9px;padding:12px;width:220px;display:none;z-index:4}
+.panel button{background:#485d70;color:white;border:0;padding:9px;border-radius:5px}
+.controls{height:145px;background:#202831;display:flex;align-items:center;justify-content:space-around;padding:8px}
+.pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:40px 40px 40px;gap:3px}
+.ctrl{background:#394653;color:white;border:1px solid #637181;border-radius:8px;font-size:20px;touch-action:none}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#action{height:65px;width:75px;border-radius:50%;background:#487b61;color:white;border:2px solid #8cba9c;font-weight:bold}
+#hint{font-size:12px;color:#abb6c0;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<span>🏢 MY GAME STUDIO</span>
+<span id="clock">STUDIO FLOOR</span>
+</header>
+
+<canvas id="game"></canvas>
+
+<div class="panel" id="panel">
+<h3 id="empName">Employee</h3>
+<p id="empRole"></p>
+<p id="empTask"></p>
+<p id="empStatus"></p>
+<button onclick="closePanel()">Close</button>
+</div>
+
+<div class="controls">
+<div>
+<div id="hint">Walk around your studio</div>
+<div class="pad">
+<button class="ctrl" id="up">▲</button>
+<button class="ctrl" id="left">◀</button>
+<button class="ctrl" id="down">▼</button>
+<button class="ctrl" id="right">▶</button>
+</div>
+</div>
+<button id="action" onclick="interact()">INTERACT</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const W=900,H=650;
+canvas.width=W;canvas.height=H;
+
+const player={x:450,y:555,speed:3};
+const keys={};
+let selected=null;
+let tick=0;
+
+const employees=[
+{x:150,y:145,name:"Alex",role:"Lead Programmer",task:"Writing game mechanics",status:"Coding"},
+{x:365,y:145,name:"Mia",role:"Game Artist",task:"Designing character sprites",status:"Creating artwork"},
+{x:580,y:145,name:"Jordan",role:"Sound Designer",task:"Creating background music",status:"Making audio"},
+{x:760,y:145,name:"Chris",role:"Game Tester",task:"Testing for bugs",status:"Testing"},
+{x:150,y:360,name:"Taylor",role:"Level Designer",task:"Building new game levels",status:"Designing"},
+{x:365,y:360,name:"Sam",role:"AI Developer",task:"Improving NPC behavior",status:"Programming"},
+{x:580,y:360,name:"Riley",role:"Marketing",task:"Planning game promotion",status:"Working"},
+{x:760,y:360,name:"Morgan",role:"Studio Manager",task:"Managing studio projects",status:"Managing"}
+];
+
+function rect(x,y,w,h,c){
+ctx.fillStyle=c;ctx.fillRect(x,y,w,h);
+}
+
+function text(t,x,y,size=13,color="#eee"){
+ctx.fillStyle=color;ctx.font=`${size}px Arial`;ctx.fillText(t,x,y);
+}
+
+function desk(e){
+let x=e.x,y=e.y;
+rect(x-54,y-28,108,57,"#614a39");
+rect(x-49,y-24,98,46,"#987354");
+rect(x-23,y-19,46,28,"#242b32");
+rect(x-19,y-15,38,20,"#4b9eae");
+rect(x-15,y-11,30,12,"#183d4b");
+rect(x-8,y+9,16,5,"#343a42");
+rect(x-10,y+14,20,4,"#292e34");
+rect(x+30,y-16,10,10,"#b7a18a");
+rect(x-48,y+21,8,8,"#3e3029");
+rect(x+40,y+21,8,8,"#3e3029");
+}
+
+function drawEmployee(e){
+let bob=Math.sin(tick/10+e.x)*2;
+ctx.fillStyle="#d5ad86";
+ctx.beginPath();ctx.arc(e.x,e.y-48+bob,11,0,Math.PI*2);ctx.fill();
+rect(e.x-11,e.y-37+bob,22,23,"#4e7292");
+rect(e.x-9,e.y-15+bob,7,13,"#343b45");
+rect(e.x+3,e.y-15+bob,7,13,"#343b45");
+text(e.name,e.x-25,e.y-66,12,"#fff");
+if(Math.random()<0.025) text("...",e.x+15,e.y-52,13,"#d9df88");
+}
+
+function drawRoom(){
+rect(0,0,W,H,"#77766e");
+rect(12,12,W-24,H-24,"#a49b8b");
+for(let x=20;x<W-20;x+=45){
+for(let y=20;y<H-20;y+=45){
+rect(x,y,1,1,"#908779");
+}
+}
+// walls
+rect(0,0,W,15,"#343b40");
+rect(0,0,15,H,"#343b40");
+rect(W-15,0,15,H,"#343b40");
+rect(0,H-15,W,15,"#343b40");
+
+// department signs
+rect(25,35,180,32,"#344452");
+text("PROGRAMMING DEPT.",35,56,14);
+rect(265,35,180,32,"#344452");
+text("CREATIVE DEPT.",275,56,14);
+rect(505,35,180,32,"#344452");
+text("TESTING DEPT.",515,56,14);
+
+// desks
+employees.forEach(desk);
+employees.forEach(drawEmployee);
+
+// filing cabinets
+rect(35,250,65,65,"#4a535b");
+rect(42,258,51,15,"#84909a");
+rect(42,278,51,15,"#84909a");
+rect(42,298,51,12,"#84909a");
+text("FILES",42,240,10);
+
+// coffee machine
+rect(810,265,45,55,"#454d52");
+rect(818,273,29,22,"#1b242a");
+rect(822,301,21,9,"#b28c61");
+text("COFFEE",802,250,10);
+
+// plants
+rect(35,470,38,38,"#79573a");
+rect(40,450,28,30,"#477b48");
+rect(47,435,8,22,"#4c9d55");
+rect(760,485,38,38,"#79573a");
+rect(765,465,28,30,"#477b48");
+rect(772,450,8,22,"#4c9d55");
+
+// meeting table
+rect(335,495,230,55,"#634c3a");
+rect(342,502,216,41,"#987354");
+text("TEAM MEETING",392,528,13,"#fff");
+}
+
+function drawPlayer(){
+let p=player;
+ctx.fillStyle="#f0c59e";
+ctx.beginPath();ctx.arc(p.x,p.y-12,10,0,Math.PI*2);ctx.fill();
+rect(p.x-10,p.y-2,20,23,"#d0a33c");
+rect(p.x-9,p.y+19,7,12,"#30333a");
+rect(p.x+3,p.y+19,7,12,"#30333a");
+text("YOU",p.x-12,p.y-29,10,"#fff");
+}
+
+function draw(){
+tick++;
+rect(0,0,W,H,"#77766e");
+drawRoom();
+drawPlayer();
+if(selected){
+ctx.strokeStyle="#ffe47a";
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.arc(selected.x,selected.y-40,27,0,Math.PI*2);
+ctx.stroke();
+}
+requestAnimationFrame(draw);
+}
+
+function near(){
+let best=null,dist=65;
+employees.forEach(e=>{
+let d=Math.hypot(e.x-player.x,e.y-player.y);
+if(d<dist){dist=d;best=e;}
+});
+return best;
+}
+
+function interact(){
+let e=near();
+if(!e){
+document.getElementById("hint").textContent="Get closer to an employee!";
+return;
+}
+selected=e;
+document.getElementById("empName").textContent="👤 "+e.name;
+document.getElementById("empRole").textContent="Department: "+e.role;
+document.getElementById("empTask").textContent="Current assignment: "+e.task;
+document.getElementById("empStatus").textContent="Status: "+e.status;
+document.getElementById("panel").style.display="block";
+}
+
+function closePanel(){
+document.getElementById("panel").style.display="none";
+selected=null;
+}
+
+function move(){
+let dx=0,dy=0;
+if(keys.ArrowUp||keys.w)dy--;
+if(keys.ArrowDown||keys.s)dy++;
+if(keys.ArrowLeft||keys.a)dx--;
+if(keys.ArrowRight||keys.d)dx++;
+let length=Math.hypot(dx,dy)||1;
+player.x=Math.max(30,Math.min(W-30,player.x+dx/length*player.speed));
+player.y=Math.max(100,Math.min(H-30,player.y+dy/length*player.speed));
+}
+
+window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.key==="e")interact();});
+window.addEventListener("keyup",e=>keys[e.key]=false);
+
+function hold(id,key){
+let b=document.getElementById(id);
+b.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>
+b.addEventListener(ev,()=>keys[key]=false));
+}
+hold("up","ArrowUp");
+hold("down","ArrowDown");
+hold("left","ArrowLeft");
+hold("right","ArrowRight");
+
+function loop(){move();requestAnimationFrame(loop);}
+draw();
+loop();
+</script>
+</body>
+</html>
