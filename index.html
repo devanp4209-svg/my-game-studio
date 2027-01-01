@@ -172,6 +172,8 @@ function draw(){
 let last=0,acc=0;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>16.6){update();acc-=16.6}draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+const oldPerson=person;
+person=(x,y,p,walk,sit)=>oldPerson(x,y-(sit?8:0),p,walk,sit);
 </script>
 </body>
 </html>
