@@ -3,859 +3,1390 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>AI Office Life</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pixel Office — AI Company Simulator</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#151c27;font-family:Arial,sans-serif;color:white;touch-action:none}
-canvas{display:block;width:100vw;height:100vh}
-.panel{background:rgba(20,30,44,.94);border:1px solid #60758c;border-radius:12px;padding:10px;box-shadow:0 5px 18px #0007}
-#hud{position:fixed;top:10px;left:10px;z-index:5;pointer-events:none}
-#title{font-weight:bold;color:#83dfff;font-size:16px}
-#stats{font-size:11px;margin-top:5px;color:#d8e7f4}
-#topButtons{position:fixed;right:10px;top:10px;z-index:8;display:flex;gap:6px}
-button{background:#263c55;color:white;border:1px solid #7890a8;border-radius:9px;padding:10px;font-weight:bold}
-button:active{background:#527ba0}
-#controls{position:fixed;bottom:15px;left:12px;z-index:8;display:flex;align-items:center;gap:10px}
-#stick{width:112px;height:112px;border-radius:50%;background:#132b42aa;border:2px solid #b6d8ef88;position:relative;touch-action:none}
-#knob{width:42px;height:42px;border-radius:50%;background:#b4e7ffcc;border:2px solid white;position:absolute;left:33px;top:33px}
-#actions{display:flex;flex-direction:column;gap:7px}
-#actions button{min-width:88px}
-#dialog{display:none;position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:min(450px,92vw);z-index:10}
-#dialogName{color:#86e0ff;font-weight:bold}
-#dialogText{font-size:13px;line-height:1.5;margin:8px 0}
-#dialogActions{display:flex;gap:7px}
-#dialogActions button{flex:1}
-#dashboard{display:none;position:fixed;right:10px;top:58px;width:min(280px,78vw);max-height:65vh;overflow:auto;z-index:9}
-.employeeRow{padding:7px 0;border-bottom:1px solid #ffffff22;font-size:12px}
-#hint{position:fixed;right:10px;bottom:10px;background:#142235cc;padding:8px;border-radius:8px;font-size:10px}
-#toast{display:none;position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);z-index:20;background:#17283d;padding:13px 20px;border-radius:12px;text-align:center;border:1px solid #6d91ac}
-@media(max-width:600px){
- #title{font-size:14px}
- #stats{font-size:10px}
- #hint{display:none}
- #stick{width:105px;height:105px}
- #knob{left:30px;top:30px}
- button{font-size:11px;padding:9px}
+:root {
+  --ink:#211d3b;
+  --panel:#292447;
+  --panel2:#39315c;
+  --pink:#ff6cae;
+  --cyan:#61e6e0;
+  --yellow:#ffe28a;
+  --white:#fff7e9;
+}
+* { box-sizing:border-box; }
+html,body {
+  margin:0;width:100%;height:100%;overflow:hidden;
+  background:#17152b;color:var(--white);
+  font-family:system-ui,Arial,sans-serif;
+  touch-action:none;
+}
+#game {
+  position:relative;width:100%;height:100%;
+  overflow:hidden;background:#17152b;
+}
+#screen {
+  position:absolute;inset:0;width:100%;height:100%;
+  display:block;image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  touch-action:none;
+}
+#topbar {
+  position:absolute;left:8px;right:8px;top:8px;
+  display:flex;gap:6px;align-items:center;justify-content:space-between;
+  pointer-events:none;
+}
+.brand,.top-pill,.icon-button {
+  border:2px solid #66578b;
+  background:#292447ed;
+  box-shadow:0 3px 0 #17152b;
+  border-radius:9px;
+  color:white;font-weight:900;
+  text-shadow:1px 2px #17152b;
+}
+.brand {padding:7px 10px;font-size:12px;letter-spacing:.5px;}
+.top-pill {padding:7px 9px;font-size:11px;}
+.top-actions {display:flex;gap:5px;pointer-events:auto;}
+.icon-button {
+  min-width:35px;height:35px;font-size:16px;
+  cursor:pointer;pointer-events:auto;
+}
+#bottom {
+  position:absolute;left:8px;right:8px;bottom:8px;
+  display:flex;justify-content:space-between;align-items:end;
+  gap:8px;pointer-events:none;
+}
+#controls,#tools {
+  display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;
+}
+.ui-btn {
+  color:white;background:#39315c;
+  border:2px solid #74659a;border-radius:8px;
+  padding:8px 10px;font-size:11px;font-weight:900;
+  box-shadow:0 3px 0 #17152b;cursor:pointer;
+  text-shadow:1px 1px #17152b;
+}
+.ui-btn:active {transform:translateY(2px);box-shadow:0 1px 0 #17152b;}
+.ui-btn.pink {background:#b83e80;border-color:#ff91c6;}
+.ui-btn.cyan {background:#187d86;border-color:#67f5ed;}
+.ui-btn.gold {background:#9a6721;border-color:#ffdb7b;}
+#hint {
+  position:absolute;left:50%;bottom:62px;transform:translateX(-50%);
+  background:#292447eF;border:2px solid #76679b;border-radius:8px;
+  padding:6px 10px;font-size:10px;font-weight:800;
+  text-align:center;white-space:nowrap;pointer-events:none;
+}
+#panel {
+  position:absolute;right:9px;top:55px;bottom:60px;
+  width:min(300px,calc(100% - 18px));
+  background:#211d3bf2;border:3px solid #716194;
+  border-radius:12px;box-shadow:0 5px 0 #100f20;
+  padding:11px;overflow:auto;display:none;
+}
+#panel.open {display:block;}
+#panel h2 {font-size:16px;margin:0 0 9px;color:#ffe28a;}
+#panel h3 {font-size:12px;color:#61e6e0;margin:12px 0 5px;}
+#panel p {font-size:11px;line-height:1.5;color:#e7ddf6;}
+.staff-card {
+  background:#39315c;border:2px solid #65588a;border-radius:8px;
+  padding:8px;margin:6px 0;font-size:11px;
+}
+.staff-card strong {font-size:12px;color:#fff;}
+.staff-card small {color:#c9bedf;}
+.status {color:#73f0c1;font-weight:900;}
+#dialog {
+  display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(330px,calc(100% - 30px));
+  background:#292447;border:3px solid #ffe28a;border-radius:12px;
+  padding:14px;box-shadow:0 6px 0 #100f20;text-align:center;
+}
+#dialog.open {display:block;}
+#dialog h2 {font-size:16px;margin:0 0 8px;color:#ffe28a;}
+#dialog p {font-size:12px;line-height:1.5;}
+#dialog button {margin-top:8px;}
+#menu {
+  position:absolute;inset:0;z-index:5;
+  background:linear-gradient(#201c3eeF,#17152bf5);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+}
+#menu-card {
+  width:min(430px,100%);text-align:center;
+  border:3px solid #8875b1;border-radius:17px;
+  background:#292447;padding:22px 18px;
+  box-shadow:0 8px 0 #100f20;
+}
+#menu h1 {
+  font-size:clamp(27px,8vw,42px);line-height:1;
+  margin:4px 0 8px;color:#ffe28a;
+  text-shadow:3px 4px #9d477c,5px 6px #17152b;
+}
+#menu .subtitle {font-size:12px;color:#d6c9eb;line-height:1.5;}
+#menu .pixel-logo {
+  font-size:38px;margin:7px auto 12px;
+  filter:drop-shadow(3px 4px #17152b);
+}
+#menu button {font-size:14px;padding:12px 20px;margin:6px;}
+#menu .tiny {font-size:10px;color:#a99cbd;margin-top:12px;}
+#toast {
+  position:absolute;left:50%;top:52px;transform:translateX(-50%);
+  background:#b83e80;border:2px solid #ffacd2;border-radius:8px;
+  padding:7px 12px;font-size:11px;font-weight:900;
+  opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;
+}
+#toast.show {opacity:1;}
+@media(max-width:520px) {
+  .brand {font-size:10px;padding:6px;}
+  .top-pill {font-size:9px;padding:6px;}
+  .ui-btn {padding:7px 8px;font-size:10px;}
+  #hint {font-size:9px;bottom:59px;}
+  #panel {top:51px;bottom:57px;}
 }
 </style>
 </head>
 <body>
+<div id="game">
+  <canvas id="screen"></canvas>
 
-<canvas id="game"></canvas>
+  <div id="topbar">
+    <div class="brand">★ PIXEL OFFICE</div>
+    <div class="top-pill" id="money">¢ 1,250</div>
+    <div class="top-pill" id="day">DAY 01</div>
+    <div class="top-actions">
+      <button class="icon-button" id="soundBtn" title="Sound">♫</button>
+      <button class="icon-button" id="zoomOut" title="Zoom out">−</button>
+      <button class="icon-button" id="zoomIn" title="Zoom in">+</button>
+    </div>
+  </div>
 
-<div id="hud" class="panel">
- <div id="title">AI OFFICE LIFE</div>
- <div id="stats">Employees: 8 | Meetings: 0 | Bonks: 0</div>
+  <div id="hint">DRAG TO MOVE CAMERA · PINCH TO ZOOM · TAP TO WALK</div>
+
+  <div id="bottom">
+    <div id="controls">
+      <button class="ui-btn cyan" id="dashboardBtn">▦ STAFF</button>
+      <button class="ui-btn" id="mapBtn">⌖ CENTER</button>
+      <button class="ui-btn" id="meetBtn">☷ MEETING</button>
+    </div>
+    <div id="tools">
+      <button class="ui-btn pink" id="interactBtn">✦ INTERACT</button>
+    </div>
+  </div>
+
+  <div id="panel">
+    <h2>▦ COMPANY CONTROL</h2>
+    <p>Live office monitoring. Your employees have assigned workstations and independent routines.</p>
+    <div id="staffList"></div>
+    <h3>COMPANY ACTIVITY</h3>
+    <div id="activity" class="staff-card">The office is running smoothly.</div>
+    <h3>OFFICE SYSTEMS</h3>
+    <div class="staff-card">
+      <strong>Productivity</strong>
+      <p id="productivity">All systems operational.</p>
+    </div>
+    <button class="ui-btn pink" id="closePanel">CLOSE PANEL</button>
+  </div>
+
+  <div id="dialog">
+    <h2 id="dialogTitle">Interaction</h2>
+    <p id="dialogText"></p>
+    <button class="ui-btn gold" id="dialogClose">GOT IT</button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="menu">
+    <div id="menu-card">
+      <div class="pixel-logo">🏢 💻 ✨</div>
+      <h1>PIXEL OFFICE</h1>
+      <div class="subtitle">Build a company. Monitor your AI employees.<br>Keep the office running. Try not to get distracted.</div>
+      <p style="font-size:12px;color:#ffe28a;font-weight:900">YOUR OFFICE IS WAITING.</p>
+      <button class="ui-btn pink" id="startBtn">▶ ENTER OFFICE</button>
+      <button class="ui-btn cyan" id="menuBong">☁ TAKE A BREAK</button>
+      <div class="tiny">Touch controls · Pinch zoom · Pixel-art world · One connected building</div>
+    </div>
+  </div>
 </div>
-
-<div id="topButtons">
- <button onclick="toggleDashboard()">STAFF</button>
- <button onclick="toggleMute()" id="muteBtn">SOUND ON</button>
-</div>
-
-<div id="dashboard" class="panel">
- <b>OFFICE DASHBOARD</b>
- <div id="staffList"></div>
- <button onclick="toggleDashboard()" style="width:100%">CLOSE</button>
-</div>
-
-<div id="dialog" class="panel">
- <div id="dialogName"></div>
- <div id="dialogText"></div>
- <div id="dialogActions"></div>
-</div>
-
-<div id="controls">
- <div id="stick"><div id="knob"></div></div>
- <div id="actions">
-  <button onclick="interact()">INTERACT</button>
-  <button onclick="switchWeapon()">WEAPON</button>
- </div>
-</div>
-
-<div id="hint">WASD / arrows to move<br>E to interact · Q to change weapon</div>
-<div id="toast"></div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+(() => {
+"use strict";
 
-let W=0,H=0,DPR=1;
-function resize(){
- DPR=Math.min(devicePixelRatio||1,1.5);
- W=innerWidth;H=innerHeight;
- canvas.width=W*DPR;canvas.height=H*DPR;
- ctx.setTransform(DPR,0,0,DPR,0,0);
+/* =========================================================
+   PIXEL OFFICE — SINGLE FILE GAME
+   Native low-resolution rendering, crisp nearest-neighbor
+   scaling, hand-drawn pixel sprites and a continuous map.
+========================================================= */
+
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d",{alpha:false});
+const W = 640, H = 400;
+canvas.width = W; canvas.height = H;
+ctx.imageSmoothingEnabled = false;
+
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const rand = (a,b) => a + Math.random()*(b-a);
+const choice = a => a[Math.floor(Math.random()*a.length)];
+const round = v => Math.round(v);
+const tile = 16;
+
+let running = false;
+let paused = false;
+let soundOn = true;
+let money = 1250;
+let day = 1;
+let gameTime = 0;
+let toastTimer = 0;
+let camera = {x:480,y:330,zoom:0.8};
+let player = {x:475,y:510,tx:475,ty:510,dir:1,walking:false};
+let selectedWeapon = 0;
+let bonks = 0;
+let meetings = 0;
+let cameraTouched = false;
+let particles = [];
+let floatingTexts = [];
+let effects = [];
+let keys = {};
+let pointerMap = new Map();
+let lastPinch = null;
+let lastTapTime = 0;
+let lastTap = {x:0,y:0};
+let activityText = "The office is running smoothly.";
+let meetingUntil = 0;
+let meetingActive = false;
+let menuSmoke = 0;
+
+const weapons = [
+  {name:"Whip",emoji:"〰",color:"#e8c5ff"},
+  {name:"Squeaky Hammer",emoji:"🔨",color:"#ffe28a"},
+  {name:"Rubber Chicken",emoji:"🐔",color:"#ffce55"},
+  {name:"Cream Pie",emoji:"🥧",color:"#fff0d7"}
+];
+
+/* ---------- Audio: procedural chiptune sound system ---------- */
+
+let audio = null;
+let master = null;
+let musicTimer = null;
+let musicStep = 0;
+
+function initAudio() {
+  if(audio) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  audio = new AC();
+  master = audio.createGain();
+  master.gain.value = soundOn ? 0.18 : 0;
+  master.connect(audio.destination);
 }
-resize();
-window.addEventListener("resize",resize);
+function tone(freq=440,duration=.08,type="square",volume=.15,slide=0) {
+  if(!soundOn) return;
+  initAudio();
+  if(!audio) return;
+  if(audio.state==="suspended") audio.resume();
+  const osc=audio.createOscillator(), gain=audio.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(freq,audio.currentTime);
+  if(slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),audio.currentTime+duration);
+  gain.gain.setValueAtTime(0,audio.currentTime);
+  gain.gain.linearRampToValueAtTime(volume,audio.currentTime+.008);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  osc.connect(gain);gain.connect(master);
+  osc.start();osc.stop(audio.currentTime+duration+.02);
+}
+function noise(duration=.08,volume=.07) {
+  if(!soundOn) return;
+  initAudio();if(!audio)return;
+  const length=Math.floor(audio.sampleRate*duration);
+  const buffer=audio.createBuffer(1,length,audio.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++) data[i]=(Math.random()*2-1)*(1-i/length);
+  const src=audio.createBufferSource(),gain=audio.createGain();
+  src.buffer=buffer;gain.gain.value=volume;
+  src.connect(gain);gain.connect(master);src.start();
+}
+function sfx(name) {
+  if(!soundOn)return;
+  switch(name) {
+    case "click": tone(680,.045,"square",.08);break;
+    case "select": tone(520,.06,"square",.09,180);break;
+    case "coin": tone(880,.07,"square",.1,260);setTimeout(()=>tone(1250,.09,"square",.08),65);break;
+    case "bonk": tone(170,.12,"square",.17,-90);noise(.07,.08);break;
+    case "coffee": tone(430,.12,"triangle",.1,100);break;
+    case "meeting": tone(660,.1,"square",.1);setTimeout(()=>tone(880,.15,"square",.09),110);break;
+    case "walk": tone(105,.035,"triangle",.025);break;
+    case "bong": tone(230,.2,"sine",.1,90);noise(.15,.025);break;
+    case "success": tone(660,.09,"square",.1);setTimeout(()=>tone(880,.1,"square",.1),90);setTimeout(()=>tone(1100,.14,"square",.1),180);break;
+    case "pie": noise(.16,.12);tone(290,.13,"triangle",.1,-100);break;
+  }
+}
+function startMusic() {
+  initAudio();
+  if(!audio || musicTimer) return;
+  const notes=[262,330,392,523,392,330,294,349,440,587,440,349];
+  musicTimer=setInterval(()=>{
+    if(!soundOn || !running)return;
+    const n=notes[musicStep%notes.length];
+    tone(n,.105,"square",.025);
+    if(musicStep%3===0) tone(n/2,.14,"triangle",.018);
+    musicStep++;
+  },230);
+}
+function toggleSound() {
+  soundOn=!soundOn;
+  if(soundOn) {initAudio();if(master)master.gain.value=.18;startMusic();}
+  else if(master) master.gain.value=0;
+  $("soundBtn").textContent=soundOn?"♫":"🔇";
+  showToast(soundOn?"SOUND ON":"SOUND MUTED");
+}
 
-const TILE=64;
-const WORLD_W=46;
-const WORLD_H=34;
-const world={
- x:0,y:0,
- width:WORLD_W*TILE,
- height:WORLD_H*TILE
-};
+/* ---------- World layout ---------- */
+/* World coordinates are continuous. No scene loading. */
 
-let camera={x:0,y:0};
-let meetings=0,bonks=0,weaponIndex=0,muted=false;
-let activeDialog=null;
-let time=0;
+const world = {width:1040,height:760};
+const zones = [
+  {x:35,y:35,w:610,h:420,name:"MAIN OFFICE",floor:"#b8a2a0",edge:"#705b78"},
+  {x:645,y:35,w:350,h:205,name:"FUN ROOM",floor:"#a28bb9",edge:"#5b477d"},
+  {x:645,y:240,w:350,h:205,name:"LOUNGE",floor:"#c4a2a4",edge:"#76546f"},
+  {x:35,y:455,w:610,h:270,name:"WORK HALL",floor:"#a7b0a2",edge:"#546d6c"},
+  {x:645,y:455,w:350,h:270,name:"BALCONY",floor:"#526b86",edge:"#293e69"}
+];
 
-const weapons=["Whip","Squeaky Hammer","Rubber Chicken","Cream Pie"];
+const desks = [
+  {x:145,y:145},{x:285,y:145},{x:425,y:145},{x:565,y:145},
+  {x:145,y:330},{x:285,y:330},{x:425,y:330},{x:565,y:330}
+];
 
-const player={
- x:19*TILE,y:24*TILE,
- speed:230,
- direction:0,
- walking:false,
- frame:0
-};
+const employees = [
+ {name:"Maya",role:"Creative Director",color:"#f06b9c",hair:"#56314c",skin:"#e6a77f",shirt:"#e95f9b",desk:0,task:"Designing a new campaign",personality:"Creative and upbeat"},
+ {name:"Leo",role:"Lead Developer",color:"#58b9df",hair:"#493a31",skin:"#d99b75",shirt:"#3986bd",desk:1,task:"Building company software",personality:"Quiet problem solver"},
+ {name:"Priya",role:"Data Analyst",color:"#a88be9",hair:"#33263b",skin:"#bd805d",shirt:"#8a6ad1",desk:2,task:"Reviewing analytics",personality:"Focused and organized"},
+ {name:"Sam",role:"Marketing Manager",color:"#e9a64e",hair:"#75402c",skin:"#f0bc91",shirt:"#e38b35",desk:3,task:"Planning a promotion",personality:"Energetic and social"},
+ {name:"Nora",role:"Operations Lead",color:"#63cda6",hair:"#423448",skin:"#f0c29b",shirt:"#46a985",desk:4,task:"Checking office systems",personality:"Calm and practical"},
+ {name:"Kai",role:"Game Designer",color:"#66a4f5",hair:"#302d46",skin:"#e3a17b",shirt:"#4f79d5",desk:5,task:"Prototyping a new game",personality:"Playful and curious"},
+ {name:"Zoe",role:"Community Manager",color:"#ef83d2",hair:"#54324c",skin:"#f2c39b",shirt:"#db68ba",desk:6,task:"Replying to the community",personality:"Friendly and talkative"},
+ {name:"Omar",role:"Finance Manager",color:"#e8d16c",hair:"#42362f",skin:"#a96e4f",shirt:"#b69a3d",desk:7,task:"Reviewing company finances",personality:"Careful and analytical"}
+].map((e,i)=>({
+ ...e,id:i,
+ x:desks[i].x,y:desks[i].y+25,
+ state:"working",breakTimer:rand(45,100),breakDuration:0,
+ path:[],pathIndex:0,target:null,
+ bubble:"",bubbleTimer:0,anim:rand(0,6),
+ facing:1,typing:0,chairX:desks[i].x,chairY:desks[i].y+25
+}));
 
-const keys={};
-let joystick={x:0,y:0};
-const stick=document.getElementById("stick");
-const knob=document.getElementById("knob");
-let pointer=null;
+const guests=[
+ {name:"Rex",x:730,y:115,color:"#edaa4c",hair:"#63422d",skin:"#e8b18d",shirt:"#d17a40",bonked:0},
+ {name:"Tina",x:850,y:145,color:"#ee76b1",hair:"#58364f",skin:"#f2c29c",shirt:"#df67a6",bonked:0},
+ {name:"Bobby",x:925,y:90,color:"#68d7d0",hair:"#35334b",skin:"#bf805f",shirt:"#48a8a3",bonked:0}
+];
+const vivian={name:"Vivian",x:815,y:585,skin:"#e6ad8b",hair:"#543149",shirt:"#ef78b6",state:"relax"};
 
-stick.addEventListener("pointerdown",e=>{
- pointer=e.pointerId;
- stick.setPointerCapture(pointer);
- moveStick(e);
+const furniture=[];
+function addFurniture(type,x,y,extra={}) {furniture.push({type,x,y,...extra});}
+desks.forEach((d,i)=>{
+ addFurniture("desk",d.x,d.y,{employee:i});
+ addFurniture("plant",d.x-40,d.y-15,{small:true});
 });
-stick.addEventListener("pointermove",e=>{
- if(pointer===e.pointerId)moveStick(e);
+addFurniture("coffee",95,260);
+addFurniture("sofa",755,310);
+addFurniture("sofa",890,355);
+addFurniture("table",820,345);
+addFurniture("arcade",710,90);
+addFurniture("arcade",960,165);
+addFurniture("plant",675,410);
+addFurniture("plant",985,420);
+addFurniture("plant",55,430);
+addFurniture("plant",620,430);
+addFurniture("water",555,270);
+addFurniture("printer",70,365);
+addFurniture("bookshelf",615,80);
+addFurniture("meeting",340,540);
+addFurniture("bong",900,590);
+addFurniture("lamp",95,90);
+addFurniture("lamp",600,360);
+addFurniture("shelf",50,550);
+addFurniture("plant",970,690);
+addFurniture("plant",660,700);
+addFurniture("poster",205,65,{text:"CREATE"});
+addFurniture("poster",470,65,{text:"BUILD"});
+addFurniture("poster",780,60,{text:"LEVEL UP"});
+addFurniture("poster",860,490,{text:"RELAX"});
+
+/* ---------- Pixel drawing helpers ---------- */
+
+function rect(x,y,w,h,color) {
+ ctx.fillStyle=color;ctx.fillRect(round(x),round(y),round(w),round(h));
+}
+function outline(x,y,w,h,fill,edge="#29213e") {
+ rect(x,y,w,h,edge);rect(x+1,y+1,w-2,h-2,fill);
+}
+function line(x1,y1,x2,y2,color,width=1) {
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+ ctx.moveTo(round(x1)+.5,round(y1)+.5);ctx.lineTo(round(x2)+.5,round(y2)+.5);ctx.stroke();
+}
+function pixelText(text,x,y,size=8,color="#fff7e9",align="left") {
+ ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;
+ ctx.fillStyle="#302342";ctx.fillText(text,x+1,y+1);
+ ctx.fillStyle=color;ctx.fillText(text,x,y);
+}
+function shadow(x,y,w=22,h=7,alpha=.22) {
+ ctx.fillStyle=`rgba(24,18,43,${alpha})`;
+ ctx.fillRect(round(x-w/2),round(y-h/2),w,h);
+}
+function sparkle(x,y,color="#fff1a6") {
+ rect(x-1,y-4,2,8,color);rect(x-4,y-1,8,2,color);
+}
+
+/* ---------- Environment drawing ---------- */
+
+function drawFloor(z) {
+ rect(z.x,z.y,z.w,z.h,z.edge);
+ rect(z.x+4,z.y+4,z.w-8,z.h-8,z.floor);
+ // checker and tile pattern
+ const colors=["rgba(255,255,255,.09)","rgba(54,39,76,.055)"];
+ for(let y=z.y+8;y<z.y+z.h-8;y+=16) {
+   for(let x=z.x+8;x<z.x+z.w-8;x+=16) {
+     if(((x/16|0)+(y/16|0))%2===0)rect(x,y,16,16,colors[0]);
+     else rect(x,y,16,16,colors[1]);
+     line(x,y,x+16,y,"rgba(255,255,255,.09)");
+   }
+ }
+ // border trim
+ rect(z.x+5,z.y+5,z.w-10,3,"#ead3c2");
+ rect(z.x+5,z.y+z.h-8,z.w-10,3,"#6c5977");
+ // wall
+ rect(z.x,z.y,z.w,8,"#423451");
+ rect(z.x,z.y, z.w,3,"#9478a6");
+ // wall decorative vertical panels
+ for(let x=z.x+20;x<z.x+z.w-10;x+=70) {
+   rect(x,z.y+3,2,5,"#c5a9c5");
+ }
+ pixelText(z.name,z.x+14,z.y+21,8,"#fff1d2");
+}
+function drawWindows() {
+ [90,245,400,555].forEach(x=>{
+   outline(x,43,46,26,"#64d9e7","#423451");
+   rect(x+4,47,38,18,"#8de8ec");
+   rect(x+4,47,38,6,"#fff0b2");
+   rect(x+22,47,3,18,"#4d83a1");
+   rect(x+4,55,38,2,"#4d83a1");
+   rect(x+1,69,44,3,"#704b69");
+ });
+}
+function drawWallDecor() {
+ // office wall trim and neon sign
+ outline(300,53,100,20,"#52396c","#29213e");
+ pixelText("DREAM BIG",350,67,9,"#ffdc85","center");
+ rect(302,54,96,2,"#ff78bd");
+ // small framed art
+ [[45,95],[610,95],[45,400],[610,400]].forEach(([x,y],i)=>{
+   outline(x,y,23,28,"#e6c7a4","#44304e");
+   rect(x+4,y+4,15,20,["#f18ab8","#69c9d5","#9b83dc","#e9bb62"][i]);
+   rect(x+7,y+8,9,3,"#fff0ca");
+   rect(x+7,y+15,5,6,"#493b68");
+ });
+}
+function drawZoneDecor() {
+ // Fun room arcade machines
+ drawArcade(710,90,"PIXEL");
+ drawArcade(960,165,"FUN");
+ // lounge
+ drawSofa(755,310);
+ drawSofa(890,355);
+ // meeting area
+ drawMeetingTable(340,540);
+ // balcony railings
+ rect(660,470,325,5,"#d5d2e5");
+ for(let x=665;x<985;x+=25)rect(x,470,4,25,"#a8b6d4");
+ rect(660,495,325,4,"#d5d2e5");
+ // balcony string lights
+ for(let x=680;x<970;x+=30) {
+   rect(x,465,3,4,"#ffe28a");
+   sparkle(x+1,472,"#ffe28a");
+ }
+}
+function drawArcade(x,y,label) {
+ shadow(x+16,y+42,37,9);
+ outline(x,y,35,44,"#6b477f","#29213e");
+ rect(x+4,y+4,27,23,"#25213d");
+ rect(x+7,y+7,21,16,"#67e3e1");
+ rect(x+9,y+9,6,5,"#ff77ba");
+ rect(x+17,y+9,8,5,"#ffe17b");
+ rect(x+8,y+17,17,3,"#493d78");
+ rect(x+6,y+30,23,5,"#f48ac2");
+ rect(x+12,y+31,3,3,"#fff0c5");
+ rect(x+21,y+31,3,3,"#fff0c5");
+ pixelText(label,x+17,y-4,6,"#fff1d2","center");
+}
+function drawSofa(x,y) {
+ shadow(x+26,y+34,62,10);
+ outline(x,y,54,32,"#754c8d","#302342");
+ rect(x+4,y+4,46,18,"#ba73ad");
+ rect(x+7,y+6,18,14,"#e48ebd");
+ rect(x+28,y+6,18,14,"#d984b3");
+ rect(x+2,y+21,50,7,"#573b73");
+ rect(x+5,y+29,5,5,"#4a345d");
+ rect(x+44,y+29,5,5,"#4a345d");
+}
+function drawMeetingTable(x,y) {
+ shadow(x,y+20,110,13);
+ outline(x-48,y-14,96,36,"#8a5b76","#302342");
+ rect(x-43,y-10,86,26,"#d99a9d");
+ rect(x-35,y-5,70,16,"#f1c6a7");
+ rect(x-8,y-3,16,12,"#6d5987");
+ rect(x-4,y,8,4,"#8fe3db");
+ // chairs
+ [-40,40].forEach(dx=>{
+   outline(x+dx-8,y+27,16,14,"#5b6593");
+   rect(x+dx-5,y+29,10,7,"#8796c4");
+ });
+}
+function drawPlant(x,y,small=false) {
+ const s=small?0.8:1;
+ shadow(x+9*s,y+20*s,21*s,6*s,.2);
+ outline(x,y+12*s,18*s,12*s,"#b96f59");
+ rect(x+2*s,y+14*s,14*s,7*s,"#e59a70");
+ rect(x+3*s,y+7*s,4*s,8*s,"#438d69");
+ rect(x+7*s,y+2*s,5*s,12*s,"#59b879");
+ rect(x+11*s,y+6*s,5*s,9*s,"#3e956e");
+ rect(x+5*s,y+5*s,4*s,4*s,"#8bd38c");
+ rect(x+12*s,y+3*s,4*s,4*s,"#9adf98");
+}
+function drawLamp(x,y) {
+ shadow(x+7,y+24,22,6);
+ rect(x+8,y+8,3,15,"#72526c");
+ rect(x+4,y+20,11,3,"#574264");
+ rect(x+2,y+3,15,8,"#ffe18a");
+ rect(x+5,y+5,9,3,"#fff3bd");
+ rect(x+5,y+12,9,4,"rgba(255,224,138,.2)");
+}
+function drawPoster(x,y,text) {
+ outline(x,y,44,29,"#f0d5a9","#3b2d4d");
+ rect(x+3,y+3,38,23,"#6b4d83");
+ rect(x+6,y+7,32,2,"#ff8fc1");
+ pixelText(text,x+22,y+19,6,"#fff0c6","center");
+}
+
+/* ---------- Workstations ---------- */
+
+function drawDesk(x,y,index) {
+ const emp=employees[index];
+ shadow(x+1,y+24,65,12,.26);
+ // chair behind employee
+ outline(x+17,y+5,31,22,"#4d527a","#2a2442");
+ rect(x+20,y+7,25,16,"#777eb0");
+ rect(x+22,y+9,21,11,"#8e9ac9");
+ rect(x+29,y+24,7,8,"#4d4666");
+ // keyboard and desk top
+ outline(x-30,y-1,62,28,"#74506a","#302342");
+ rect(x-27,y+2,56,21,"#bb8279");
+ rect(x-26,y+3,54,3,"#e5b0a0");
+ // desk drawer
+ rect(x-26,y+25,54,8,"#714b68");
+ rect(x-23,y+27,18,4,"#98657b");
+ rect(x+7,y+27,18,4,"#98657b");
+ rect(x-15,y+8,19,9,"#51405c");
+ for(let k=0;k<5;k++)rect(x-13+k*3,y+10,2,2,"#e9d8bd");
+ // computer monitor with proper bezel and screen
+ outline(x-13,y-24,30,23,"#28253e");
+ rect(x-10,y-21,24,17,"#58c7dc");
+ rect(x-9,y-20,22,4,"#b3f4e9");
+ rect(x-8,y-14,8,2,"#e9f8d5");
+ rect(x+2,y-14,10,2,"#ed83b8");
+ rect(x-8,y-10,15,2,"#f4db83");
+ rect(x-1,y-1,5,5,"#4a3b5d");
+ rect(x-7,y+3,17,3,"#4a3b5d");
+ // monitor side shine
+ rect(x+12,y-20,2,13,"#b3f4e9");
+ // keyboard
+ outline(x-10,y+13,25,6,"#43364f");
+ for(let k=0;k<6;k++)rect(x-8+k*3,y+15,2,2,"#b9c5c9");
+ // mouse
+ outline(x+19,y+12,7,8,"#e8d5c1");
+ rect(x+22,y+13,1,3,"#6b5674");
+ // mug
+ outline(x+22,y+1,7,8,"#d95f91");
+ rect(x+29,y+3,3,4,"#d95f91");
+ // sticky note and papers
+ rect(x-25,y+8,7,8,"#ffe28a");
+ rect(x-24,y+10,5,1,"#b77a48");
+ rect(x-24,y+13,4,1,"#b77a48");
+ // desk lamp
+ rect(x-24,y-3,2,9,"#4d3d5e");
+ rect(x-28,y-5,10,4,"#f5d87e");
+ // employee seated in chair, behind desk foreground
+ drawCharacter(emp.x,emp.y,emp,true);
+}
+
+/* ---------- Character sprites ---------- */
+
+function drawCharacter(x,y,person,seated=false) {
+ const bob=seated?Math.sin(person.anim*2)*.5:Math.sin(person.anim*7)*1.3;
+ const yy=y+bob;
+ shadow(x,yy+15,23,7,.23);
+ // legs / lower body
+ if(seated) {
+   rect(x-7,yy+3,6,10,"#34304f");
+   rect(x+2,yy+3,6,10,"#34304f");
+   rect(x-9,yy+11,9,4,"#eee0c9");
+   rect(x+1,yy+11,9,4,"#eee0c9");
+ } else {
+   const step=Math.sin(person.anim*9)*2;
+   rect(x-6,yy+7,5,7,"#33304d");
+   rect(x+2,yy+7,5,7,"#33304d");
+   rect(x-8,yy+13+step,8,4,"#f2dfc8");
+   rect(x+1,yy+13-step,8,4,"#f2dfc8");
+ }
+ // torso
+ outline(x-8,yy-4,17,14,person.shirt,"#332641");
+ rect(x-6,yy-2,13,3,"rgba(255,255,255,.2)");
+ // arms
+ const armMove=seated?Math.sin(person.typing*5)*2:Math.sin(person.anim*9)*2;
+ rect(x-11,yy-1,4,9,"#d89b7b");
+ rect(x+7,yy-1,4,9,"#d89b7b");
+ if(seated) {
+   rect(x-12,yy+5+armMove,5,3,person.skin);
+   rect(x+8,yy+5-armMove,5,3,person.skin);
+ } else {
+   rect(x-11,yy+6+armMove,4,4,person.skin);
+   rect(x+8,yy+6-armMove,4,4,person.skin);
+ }
+ // neck
+ rect(x-3,yy-8,7,5,person.skin);
+ // head and hair
+ outline(x-8,yy-19,17,15,person.skin,"#342640");
+ rect(x-8,yy-20,16,5,person.hair);
+ rect(x-10,yy-17,4,8,person.hair);
+ rect(x+6,yy-17,3,7,person.hair);
+ rect(x-6,yy-22,11,4,person.hair);
+ // face
+ rect(x-4,yy-13,2,2,"#30213c");
+ rect(x+3,yy-13,2,2,"#30213c");
+ rect(x-1,yy-9,4,1,"#a95768");
+ // hair shine
+ rect(x-5,yy-19,5,2,"rgba(255,255,255,.23)");
+ // badge
+ rect(x+3,yy-2,3,3,"#ffe28a");
+}
+
+/* ---------- Employee state and behavior ---------- */
+
+const coffeePoint={x:95,y:260};
+function pathToCoffee(emp) {
+ // A safe aisle route that avoids desk clusters.
+ const routes=[
+  [{x:145,y:190},{x:95,y:190},{x:95,y:260}],
+  [{x:285,y:190},{x:95,y:190},{x:95,y:260}],
+  [{x:425,y:190},{x:95,y:190},{x:95,y:260}],
+  [{x:565,y:190},{x:95,y:190},{x:95,y:260}],
+  [{x:145,y:375},{x:95,y:375},{x:95,y:260}],
+  [{x:285,y:375},{x:95,y:375},{x:95,y:260}],
+  [{x:425,y:375},{x:95,y:375},{x:95,y:260}],
+  [{x:565,y:375},{x:95,y:375},{x:95,y:260}]
+ ];
+ emp.path=routes[emp.id].map(p=>({...p}));
+ emp.pathIndex=0;emp.state="walkingToCoffee";emp.target=coffeePoint;
+ emp.breakDuration=rand(7,13);
+ emp.task="Taking a coffee break";
+ activityText=emp.name+" is heading for coffee.";
+}
+function returnToDesk(emp) {
+ const route=[
+  [{x:95,y:190},{x:145,y:190},{x:145,y:170}],
+  [{x:95,y:190},{x:285,y:190},{x:285,y:170}],
+  [{x:95,y:190},{x:425,y:190},{x:425,y:170}],
+  [{x:95,y:190},{x:565,y:190},{x:565,y:170}],
+  [{x:95,y:375},{x:145,y:375},{x:145,y:355}],
+  [{x:95,y:375},{x:285,y:375},{x:285,y:355}],
+  [{x:95,y:375},{x:425,y:375},{x:425,y:355}],
+  [{x:95,y:375},{x:565,y:375},{x:565,y:355}]
+ ];
+ emp.path=route[emp.id].map(p=>({...p}));
+ emp.pathIndex=0;emp.state="returning";emp.task="Returning to workstation";
+}
+function updateEmployees(dt) {
+ employees.forEach(emp=>{
+   emp.anim+=dt;
+   emp.typing+=dt;
+   if(emp.bubbleTimer>0)emp.bubbleTimer-=dt;
+   if(emp.state==="working") {
+     emp.x=emp.chairX;emp.y=emp.chairY;
+     emp.breakTimer-=dt;
+     if(emp.breakTimer<=0 && !meetingActive) pathToCoffee(emp);
+     if(Math.random()<dt*.012) {
+       emp.bubble=choice(["Working hard!","Almost done.","Looking good!","Need more coffee.","Task updated!"]);
+       emp.bubbleTimer=2.5;
+     }
+   } else if(emp.state==="walkingToCoffee" || emp.state==="returning") {
+     const target=emp.path[emp.pathIndex];
+     if(!target) {
+       if(emp.state==="walkingToCoffee") {
+         emp.state="coffee";emp.breakTimer=emp.breakDuration;
+         emp.task="Enjoying a coffee";
+         emp.bubble="Coffee time!";
+         emp.bubbleTimer=3;
+         sfx("coffee");
+         activityText=emp.name+" is taking a coffee break.";
+       } else {
+         emp.state="working";emp.x=emp.chairX;emp.y=emp.chairY;
+         emp.breakTimer=rand(55,110);
+         emp.task=choice([
+           "Working on a project","Reviewing documents","Answering messages",
+           "Building company software","Checking reports","Creating new ideas"
+         ]);
+         emp.bubble="Back to work!";
+         emp.bubbleTimer=2.8;
+         activityText=emp.name+" returned to their desk.";
+       }
+     } else {
+       const dx=target.x-emp.x,dy=target.y-emp.y;
+       const d=Math.hypot(dx,dy);
+       const speed=58;
+       if(d<speed*dt+2) {
+         emp.x=target.x;emp.y=target.y;emp.pathIndex++;
+       } else {
+         emp.x+=dx/d*speed*dt;emp.y+=dy/d*speed*dt;
+         emp.facing=dx>=0?1:-1;
+       }
+     }
+   } else if(emp.state==="coffee") {
+     emp.breakTimer-=dt;
+     if(emp.breakTimer<=0)returnToDesk(emp);
+   }
+ });
+}
+function drawBubble(text,x,y) {
+ const w=Math.min(86,Math.max(34,text.length*4+10));
+ outline(x-w/2,y-31,w,14,"#fff1d7","#453451");
+ pixelText(text.slice(0,18),x,y-21,6,"#493451","center");
+ rect(x-2,y-17,4,3,"#fff1d7");
+}
+function drawEmployees() {
+ // Draw working employees behind desks; coffee-break employees are walking.
+ employees.forEach(emp=>{
+   if(emp.state==="working") return;
+   drawCharacter(emp.x,emp.y,emp,false);
+   if(emp.state==="coffee") {
+     outline(emp.x+7,emp.y-30,8,10,"#a35b43");
+     rect(emp.x+9,emp.y-32,4,3,"#fff1c4");
+   }
+   if(emp.bubbleTimer>0)drawBubble(emp.bubble,emp.x,emp.y-10);
+ });
+}
+
+/* ---------- Special characters and props ---------- */
+
+function drawPlayer() {
+ const avatar={shirt:"#67d9dc",hair:"#302941",skin:"#e6aa86",anim:gameTime*2};
+ drawCharacter(player.x,player.y,avatar,false);
+ if(Math.hypot(player.x-player.tx,player.y-player.ty)>3) {
+   // little ground target
+   rect(player.tx-4,player.ty+17,8,2,"#fff0a2");
+ }
+}
+function drawGuests() {
+ guests.forEach(g=>{
+   const avatar={...g,anim:gameTime*2};
+   drawCharacter(g.x,g.y,avatar,false);
+   pixelText(g.name,g.x,g.y-27,7,"#fff0d2","center");
+   if(g.bonked>0) {
+     pixelText("★",g.x+12,g.y-34,10,"#ffe28a","center");
+     g.bonked-=.016;
+   }
+ });
+}
+function drawVivian() {
+ const v={shirt:"#f276b3",hair:"#4c2948",skin:"#e7b18e",anim:gameTime};
+ drawCharacter(vivian.x,vivian.y,v,false);
+ pixelText("VIVIAN",vivian.x,vivian.y-28,7,"#fff0d2","center");
+ // beach chair
+ outline(775,610,65,12,"#4c4773");
+ rect(779,612,57,6,"#ee86b8");
+ // bong
+ drawBong(900,590);
+}
+function drawBong(x,y) {
+ shadow(x+6,y+19,23,7,.25);
+ outline(x+4,y+8,11,16,"#5c9b9d");
+ rect(x+6,y+10,7,12,"#8be0d1");
+ rect(x+8,y+4,4,7,"#72c5be");
+ rect(x+9,y,3,7,"#d8d8db");
+ rect(x+2,y+17,15,3,"#477f87");
+ rect(x+7,y+5,5,2,"#fff0a2");
+}
+function drawFurniture() {
+ furniture.forEach(f=>{
+   switch(f.type) {
+    case "desk": break; // drawn in depth order below
+    case "plant":drawPlant(f.x,f.y,f.small);break;
+    case "coffee":
+      shadow(f.x+12,f.y+20,37,8);
+      outline(f.x,f.y,28,28,"#7c5579");
+      rect(f.x+4,f.y+4,20,18,"#d18d6b");
+      rect(f.x+7,f.y+6,14,8,"#4a395d");
+      rect(f.x+9,f.y+8,10,4,"#7fe0d8");
+      rect(f.x+6,f.y+20,16,4,"#f2d2a2");
+      pixelText("COFFEE",f.x+14,f.y-5,6,"#fff0d2","center");
+      break;
+    case "arcade":break;
+    case "sofa":break;
+    case "table":drawMeetingTable(f.x,f.y);break;
+    case "water":
+      outline(f.x,f.y,25,35,"#3b526d");
+      rect(f.x+4,f.y+4,17,23,"#79d4df");
+      rect(f.x+7,f.y+7,11,3,"#e2fbec");
+      rect(f.x+8,f.y+30,9,3,"#d5c7ae");
+      pixelText("WATER",f.x+12,f.y-4,6,"#fff0d2","center");
+      break;
+    case "printer":
+      outline(f.x,f.y,31,20,"#d5c6b9");
+      rect(f.x+4,f.y+4,23,8,"#6d617b");
+      rect(f.x+8,f.y+13,16,4,"#fff0d2");
+      rect(f.x+12,f.y+1,7,2,"#65d8d6");
+      break;
+    case "bookshelf":
+    case "shelf":
+      outline(f.x,f.y,35,42,"#694765");
+      [0,1,2].forEach(i=>{
+       rect(f.x+3,f.y+5+i*12,29,2,"#d5a17e");
+       for(let j=0;j<5;j++)rect(f.x+4+j*5,f.y+1+i*12,4,9,["#e78cae","#7bcac6","#e9c56f","#9981d2","#df9064"][(i+j)%5]);
+      });
+      break;
+    case "lamp":drawLamp(f.x,f.y);break;
+    case "poster":drawPoster(f.x,f.y,f.text);break;
+    case "bong":break;
+   }
+ });
+ drawZoneDecor();
+}
+
+/* ---------- Lighting and pixel effects ---------- */
+
+function drawLighting() {
+ // Subtle ambient tint
+ rect(0,0,world.width,world.height,"rgba(56,38,85,.055)");
+ // Warm pools around lamps and desk lamps
+ furniture.filter(f=>f.type==="lamp").forEach(f=>{
+   const grd=ctx.createRadialGradient(f.x+8,f.y+10,2,f.x+8,f.y+10,62);
+   grd.addColorStop(0,"rgba(255,218,126,.22)");
+   grd.addColorStop(1,"rgba(255,218,126,0)");
+   ctx.fillStyle=grd;ctx.fillRect(f.x-55,f.y-55,126,126);
+ });
+ // Cool screen glow
+ desks.forEach(d=>{
+   const grd=ctx.createRadialGradient(d.x,d.y-12,1,d.x,d.y-12,34);
+   grd.addColorStop(0,"rgba(91,225,235,.14)");
+   grd.addColorStop(1,"rgba(91,225,235,0)");
+   ctx.fillStyle=grd;ctx.fillRect(d.x-34,d.y-46,68,68);
+ });
+ // Neon sign light
+ const neon=ctx.createRadialGradient(350,65,2,350,65,75);
+ neon.addColorStop(0,"rgba(255,102,181,.17)");
+ neon.addColorStop(1,"rgba(255,102,181,0)");
+ ctx.fillStyle=neon;ctx.fillRect(275,20,150,100);
+ // Light vignette
+ const vg=ctx.createRadialGradient(W/2,H/2,90,W/2,H/2,390);
+ vg.addColorStop(0,"rgba(16,12,38,0)");
+ vg.addColorStop(1,"rgba(16,12,38,.28)");
+ ctx.fillStyle=vg;ctx.fillRect(0,0,world.width,world.height);
+}
+function addParticle(x,y,color,type="spark") {
+ particles.push({x,y,vx:rand(-16,16),vy:rand(-35,-8),life:rand(.45,.9),max:.9,color,type});
+}
+function addText(text,x,y,color="#fff0b0") {
+ floatingTexts.push({text,x,y,life:1.1,color});
+}
+function updateEffects(dt) {
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=32*dt;p.life-=dt;});
+ particles=particles.filter(p=>p.life>0);
+ floatingTexts.forEach(t=>{t.y-=22*dt;t.life-=dt;});
+ floatingTexts=floatingTexts.filter(t=>t.life>0);
+ effects.forEach(e=>e.life-=dt);
+ effects=effects.filter(e=>e.life>0);
+}
+function drawEffects() {
+ particles.forEach(p=>{
+   const s=p.type==="smoke"?3:2;
+   ctx.globalAlpha=clamp(p.life/p.max,0,1);
+   rect(p.x,p.y,s,s,p.color);
+   ctx.globalAlpha=1;
+ });
+ floatingTexts.forEach(t=>{
+   ctx.globalAlpha=clamp(t.life,0,1);
+   pixelText(t.text,t.x,t.y,8,t.color,"center");
+   ctx.globalAlpha=1;
+ });
+ effects.forEach(e=>{
+   if(e.type==="bonk") {
+     for(let i=0;i<5;i++) {
+       const a=i*Math.PI*2/5+gameTime*3;
+       sparkle(e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r,e.color);
+     }
+   } else if(e.type==="smoke") {
+     ctx.globalAlpha=.5*e.life;
+     rect(e.x+Math.sin(gameTime*2)*3,e.y-e.age*12,5,5,"#d9c7e8");
+     ctx.globalAlpha=1;
+   } else if(e.type==="pie") {
+     outline(e.x-8,e.y-3,16,7,"#fff0d2");
+     rect(e.x-5,e.y-6,10,4,"#f7d9b1");
+   }
+ });
+}
+
+/* ---------- Building map and depth ---------- */
+
+function drawWorld() {
+ // background outside the building
+ rect(0,0,world.width,world.height,"#302b4b");
+ for(let y=0;y<world.height;y+=24)for(let x=0;x<world.width;x+=24) {
+   if((x+y)%48===0)rect(x,y,12,12,"rgba(255,255,255,.025)");
+ }
+ zones.forEach(drawFloor);
+ drawWindows();
+ drawWallDecor();
+
+ // open connections: no scene doors or loading transitions
+ rect(635,115,22,70,"#b8a2a0");
+ rect(635,290,22,70,"#b8a2a0");
+ rect(330,445,80,20,"#a7b0a2");
+ rect(785,440,80,20,"#526b86");
+ rect(635,535,22,80,"#a7b0a2");
+
+ drawFurniture();
+
+ // Fixed desks and employees in the office
+ desks.forEach((d,i)=>drawDesk(d.x,d.y,i));
+ // small desk nameplates
+ desks.forEach((d,i)=>{
+   const e=employees[i];
+   pixelText(e.name.toUpperCase(),d.x,d.y+31,6,"#fff0d2","center");
+ });
+ drawEmployees();
+ drawGuests();
+ drawVivian();
+ drawPlayer();
+ drawLighting();
+ drawEffects();
+
+ // Room labels on floor
+ pixelText("TEAM WORKSPACE",340,430,7,"#fff1d2","center");
+ pixelText("FUN ROOM",820,225,8,"#fff1d2","center");
+ pixelText("BREAK LOUNGE",820,430,7,"#fff1d2","center");
+ pixelText("BALCONY",820,700,8,"#fff1d2","center");
+}
+
+/* ---------- Camera and controls ---------- */
+
+function screenToWorld(sx,sy) {
+ return {
+   x:camera.x+(sx-W/2)/camera.zoom,
+   y:camera.y+(sy-H/2)/camera.zoom
+ };
+}
+function worldToScreen(wx,wy) {
+ return {
+   x:W/2+(wx-camera.x)*camera.zoom,
+   y:H/2+(wy-camera.y)*camera.zoom
+ };
+}
+function setZoom(next,anchorX=W/2,anchorY=H/2) {
+ const before=screenToWorld(anchorX,anchorY);
+ camera.zoom=clamp(next,.48,1.85);
+ const after=screenToWorld(anchorX,anchorY);
+ camera.x+=before.x-after.x;
+ camera.y+=before.y-after.y;
+ camera.zoom=clamp(camera.zoom,.48,1.85);
+}
+function centerCamera() {
+ camera.x=player.x;camera.y=player.y;
+ camera.zoom=.8;cameraTouched=false;
+}
+function clampCamera() {
+ const halfW=W/(2*camera.zoom),halfH=H/(2*camera.zoom);
+ camera.x=clamp(camera.x,halfW-25,world.width-halfW+25);
+ camera.y=clamp(camera.y,halfH-25,world.height-halfH+25);
+}
+function pointerPos(e) {
+ const r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+}
+canvas.addEventListener("pointerdown",e=>{
+ canvas.setPointerCapture(e.pointerId);
+ const p=pointerPos(e);
+ pointerMap.set(e.pointerId,{...p,last:{...p}});
+ if(pointerMap.size===2) {
+   const pts=[...pointerMap.values()];
+   lastPinch={
+     dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
+     mid:{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2}
+   };
+ }
 });
-stick.addEventListener("pointerup",resetStick);
-stick.addEventListener("pointercancel",resetStick);
-
-function moveStick(e){
- const r=stick.getBoundingClientRect();
- let x=e.clientX-r.left-r.width/2;
- let y=e.clientY-r.top-r.height/2;
- const length=Math.hypot(x,y),max=37;
- if(length>max){x=x/length*max;y=y/length*max;}
- joystick.x=x/max;joystick.y=y/max;
- knob.style.left=33+x+"px";
- knob.style.top=33+y+"px";
+canvas.addEventListener("pointermove",e=>{
+ if(!pointerMap.has(e.pointerId))return;
+ const p=pointerPos(e),entry=pointerMap.get(e.pointerId);
+ entry.last=entry;entry.x=p.x;entry.y=p.y;
+ if(pointerMap.size===2) {
+   const pts=[...pointerMap.values()];
+   const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   const mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+   if(lastPinch && lastPinch.dist>0) {
+     const ratio=dist/lastPinch.dist;
+     setZoom(camera.zoom*ratio,mid.x,mid.y);
+     // Pan midpoint movement while preserving the zoom anchor.
+     camera.x-=(mid.x-lastPinch.mid.x)/camera.zoom;
+     camera.y-=(mid.y-lastPinch.mid.y)/camera.zoom;
+   }
+   lastPinch={dist,mid};cameraTouched=true;
+ } else if(pointerMap.size===1) {
+   const dx=p.x-entry.last.x,dy=p.y-entry.last.y;
+   // A small initial movement threshold prevents a tap from panning.
+   if(Math.abs(dx)+Math.abs(dy)>0) {
+     camera.x-=dx/camera.zoom;camera.y-=dy/camera.zoom;
+     cameraTouched=true;
+   }
+ }
+ clampCamera();
+});
+function pointerEnd(e) {
+ const entry=pointerMap.get(e.pointerId);
+ if(entry && pointerMap.size===1) {
+   const p=pointerPos(e);
+   const moved=Math.hypot(p.x-entry.last.x,p.y-entry.last.y);
+   // pointerdown/up without a drag means walk to the tapped position
+   if(moved<8 && running && !isUIOpen()) {
+     const w=screenToWorld(p.x,p.y);
+     player.tx=clamp(w.x,50,990);
+     player.ty=clamp(w.y,50,710);
+   }
+ }
+ pointerMap.delete(e.pointerId);
+ if(pointerMap.size<2)lastPinch=null;
 }
-function resetStick(){
- pointer=null;joystick.x=0;joystick.y=0;
- knob.style.left="33px";knob.style.top="33px";
-}
+canvas.addEventListener("pointerup",pointerEnd);
+canvas.addEventListener("pointercancel",pointerEnd);
+canvas.addEventListener("wheel",e=>{
+ e.preventDefault();
+ const p=pointerPos(e);
+ setZoom(camera.zoom*(e.deltaY<0?1.12:.89),p.x,p.y);
+ cameraTouched=true;clampCamera();
+},{passive:false});
 
+function isUIOpen() {
+ return $("panel").classList.contains("open") ||
+        $("dialog").classList.contains("open") ||
+        !$("menu").hidden && $("menu").style.display!=="none";
+}
 window.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
- if(e.key==="e"||e.key===" ")interact();
- if(e.key.toLowerCase()==="q")switchWeapon();
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
 });
 window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-// COLORS AND DRAWING
-function rounded(x,y,w,h,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.roundRect(x,y,w,h,r);
- ctx.fill();
-}
-function line(x1,y1,x2,y2,color,width=1){
- ctx.strokeStyle=color;ctx.lineWidth=width;
- ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-}
-function circle(x,y,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-}
-function gradient(x,y,w,h,c1,c2){
- const g=ctx.createLinearGradient(x,y,x+w,y+h);
- g.addColorStop(0,c1);g.addColorStop(1,c2);
- return g;
-}
-function text(str,x,y,size=12,color="#fff",align="center"){
- ctx.fillStyle=color;ctx.font="bold "+size+"px Arial";
- ctx.textAlign=align;ctx.fillText(str,x,y);
-}
+/* ---------- Player movement ---------- */
 
-// FLOOR TEXTURE
-function floor(){
- ctx.fillStyle="#777a77";
- ctx.fillRect(0,0,world.width,world.height);
-
- // Large office flooring tiles
- for(let y=0;y<world.height;y+=TILE){
-  for(let x=0;x<world.width;x+=TILE){
-   const shade=((x/TILE+y/TILE)%2===0)? "#888a84":"#7d807a";
-   ctx.fillStyle=shade;
-   ctx.fillRect(x,y,TILE,TILE);
-   ctx.strokeStyle="#696e69";
-   ctx.lineWidth=1;
-   ctx.strokeRect(x,y,TILE,TILE);
-  }
+let footstepTimer=0;
+function updatePlayer(dt) {
+ let dx=0,dy=0;
+ if(keys["w"]||keys["arrowup"])dy--;
+ if(keys["s"]||keys["arrowdown"])dy++;
+ if(keys["a"]||keys["arrowleft"])dx--;
+ if(keys["d"]||keys["arrowright"])dx++;
+ if(dx||dy) {
+   const len=Math.hypot(dx,dy);dx/=len;dy/=len;
+   player.tx=clamp(player.x+dx*120,25,1015);
+   player.ty=clamp(player.y+dy*120,25,735);
  }
-
- // Office carpet
- const carpet=gradient(0,0,world.width,world.height,"#344a5a","#293c4c");
- ctx.fillStyle=carpet;
- ctx.fillRect(2*TILE,2*TILE,22*TILE,18*TILE);
-
- // Fun room carpet
- ctx.fillStyle="#4b3b52";
- ctx.fillRect(27*TILE,3*TILE,17*TILE,13*TILE);
-
- // Balcony floor
- ctx.fillStyle="#394e59";
- ctx.fillRect(27*TILE,20*TILE,17*TILE,11*TILE);
-
- // Carpet detail
- ctx.globalAlpha=.1;
- for(let y=0;y<world.height;y+=8){
-  ctx.strokeStyle="#ffffff";
-  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.width,y);ctx.stroke();
+ const vx=player.tx-player.x,vy=player.ty-player.y;
+ const dist=Math.hypot(vx,vy);
+ player.walking=dist>3;
+ if(player.walking) {
+   const speed=105;
+   const step=Math.min(dist,speed*dt);
+   player.x+=vx/dist*step;player.y+=vy/dist*step;
+   player.dir=vx>=0?1:-1;
+   footstepTimer-=dt;
+   if(footstepTimer<=0) {sfx("walk");footstepTimer=.34;}
  }
- ctx.globalAlpha=1;
-}
-
-// WALLS
-const walls=[];
-function wall(x,y,w,h,color="#dedbd0"){
- walls.push({x,y,w,h});
- drawWall(x,y,w,h,color);
-}
-function drawWall(x,y,w,h,color){
- ctx.fillStyle="#0005";
- ctx.fillRect(x+5,y+7,w,h);
- ctx.fillStyle=color;
- ctx.fillRect(x,y,w,h);
- ctx.fillStyle="#ffffff55";
- ctx.fillRect(x,y,w,5);
- ctx.fillStyle="#888b88";
- ctx.fillRect(x,y+h-6,w,6);
- ctx.strokeStyle="#5d625f";
- ctx.strokeRect(x,y,w,h);
-}
-
-function drawBuilding(){
- walls.length=0;
-
- // Outside walls
- wall(0,0,world.width,22);
- wall(0,0,22,world.height);
- wall(world.width-22,0,22,world.height);
- wall(0,world.height-22,world.width,22);
-
- // Internal office walls with open passageways
- wall(24*TILE,22,12,4*TILE);
- wall(24*TILE,10*TILE,12,3*TILE);
- wall(24*TILE,15*TILE,12,4*TILE);
-
- // Fun room dividers, open corridor
- wall(26*TILE,22,12,4*TILE);
- wall(26*TILE,15*TILE,12,3*TILE);
-
- // Open passage remains between all sections.
-}
-
-// FURNITURE
-const furniture=[];
-
-function addFurniture(x,y,w,h,type,color){
- furniture.push({x,y,w,h,type,color});
-}
-function drawDesk(o){
- const {x,y,w,h}=o;
-
- // Desk shadow
- rounded(x+5,y+8,w,h,6,"#0005");
-
- // Desk legs
- ctx.fillStyle="#493222";
- ctx.fillRect(x+8,y+h-5,7,15);
- ctx.fillRect(x+w-15,y+h-5,7,15);
-
- // Wood desktop
- rounded(x,y,w,h,5,gradient(x,y,w,h,"#bd8c5d","#795037"));
- line(x+8,y+5,x+w-8,y+5,"#e0b98c",2);
- line(x+8,y+h-5,x+w-8,y+h-5,"#4d3021",2);
-
- // Monitor
- rounded(x+w*.33,y-43,w*.36,42,4,"#1c252e");
- rounded(x+w*.35,y-40,w*.32,34,3,"#183f52");
- line(x+w*.37,y-29,x+w*.61,y-29,"#6ab5c8",1);
- line(x+w*.37,y-22,x+w*.57,y-22,"#6ab5c8",1);
- line(x+w*.37,y-15,x+w*.63,y-15,"#6ab5c8",1);
- ctx.fillStyle="#3a4147";
- ctx.fillRect(x+w*.49,y-1,8,8);
-
- // Keyboard
- rounded(x+w*.35,y+13,w*.3,10,2,"#252b31");
- for(let i=0;i<8;i++)line(x+w*.37+i*5,y+16,x+w*.37+i*5,y+20,"#858b91",.7);
-
- // Mug
- circle(x+w*.83,y+20,8,"#eee7d7");
- circle(x+w*.83,y+20,5,"#704b35");
- circle(x+w*.83+8,y+20,4,"#eee7d7");
-}
-function drawChair(x,y){
- circle(x,y+12,16,"#0005");
- rounded(x-17,y-5,34,30,7,"#343c44");
- rounded(x-15,y-26,30,25,7,"#242e38");
- ctx.fillStyle="#56616c";
- ctx.fillRect(x-3,y+18,6,15);
- line(x-18,y+32,x+18,y+32,"#333",4);
- line(x,y+28,x-13,y+42,"#333",3);
- line(x,y+28,x+13,y+42,"#333",3);
-}
-function drawPlant(x,y){
- circle(x,y+13,18,"#0004");
- rounded(x-14,y,28,23,5,"#9c633f");
- const colors=["#367a48","#4a9655","#28663e","#5a9a5c"];
- for(let i=0;i<7;i++){
-  const a=i*Math.PI*2/7;
-  ctx.save();ctx.translate(x,y);
-  ctx.rotate(a);
-  ctx.fillStyle=colors[i%4];
-  ctx.beginPath();ctx.ellipse(0,-18,7,17,0,0,Math.PI*2);ctx.fill();
-  ctx.restore();
- }
-}
-function drawFurniture(){
- for(const o of furniture){
-  if(o.type==="desk")drawDesk(o);
-  if(o.type==="chair")drawChair(o.x,o.y);
-  if(o.type==="plant")drawPlant(o.x,o.y);
-  if(o.type==="sofa"){
-   rounded(o.x+4,o.y+7,o.w,o.h,10,"#0005");
-   rounded(o.x,o.y,o.w,o.h,10,o.color);
-   rounded(o.x+4,o.y-16,o.w-8,23,8,o.color);
-   line(o.x+o.w/2,o.y-13,o.x+o.w/2,o.y+o.h,"#ffffff33",2);
-  }
-  if(o.type==="table"){
-   rounded(o.x+5,o.y+7,o.w,o.h,5,"#0005");
-   rounded(o.x,o.y,o.w,o.h,5,"#986541");
-   line(o.x+10,o.y+5,o.x+o.w-10,o.y+5,"#e0b489",2);
-  }
+ // Camera follows only until the player manually pans or zooms.
+ if(!cameraTouched) {
+   camera.x+=(player.x-camera.x)*Math.min(1,dt*2);
+   camera.y+=(player.y-camera.y)*Math.min(1,dt*2);
  }
 }
 
-// WINDOWS
-function drawWindows(){
- for(let x=2*TILE;x<23*TILE;x+=5*TILE){
-  const y=24;
-  rounded(x,y,3*TILE,3*TILE,3,"#293c4a");
-  const sky=gradient(x,y,3*TILE,3*TILE,"#7bc3e0","#d6e4e7");
-  rounded(x+5,y+5,3*TILE-10,3*TILE-10,2,sky);
-  line(x+1.5*TILE,y+5,x+1.5*TILE,y+3*TILE-5,"#f3f2e9",5);
-  line(x+5,y+1.5*TILE,x+3*TILE-5,y+1.5*TILE,"#f3f2e9",5);
- }
-}
+/* ---------- Interactions ---------- */
 
-// OFFICE DECOR
-function drawDecor(){
- // Bookshelf
- rounded(2*TILE,7*TILE,30,2.8*TILE,3,"#70482e");
- for(let i=0;i<3;i++){
-  const y=7*TILE+15+i*45;
-  ctx.fillStyle="#b58a55";ctx.fillRect(2*TILE+4,y,22,4);
-  for(let j=0;j<4;j++){
-   ctx.fillStyle=["#a34d45","#496f91","#d3b05c","#49765c"][j];
-   ctx.fillRect(2*TILE+5+j*5,y-22,4,22);
-  }
- }
- // Coffee machine
- rounded(23*TILE,7*TILE,50,75,5,"#27343e");
- rounded(23*TILE+7,7*TILE+8,36,28,3,"#101b24");
- rounded(23*TILE+12,7*TILE+14,26,15,2,"#4b9cb5");
- circle(23*TILE+25,7*TILE+55,8,"#d2b08a");
- // Printer
- rounded(2*TILE,16*TILE,85,48,6,"#dddcd5");
- rounded(2*TILE+10,16*TILE+8,65,16,3,"#333c44");
- ctx.fillStyle="#fff";ctx.fillRect(2*TILE+20,16*TILE+31,45,8);
- // Posters
- for(let i=0;i<3;i++){
-  const x=(5+i*4)*TILE;
-  rounded(x,2*TILE,2*TILE,2.5*TILE,3,"#fff0dc");
-  rounded(x+8,2*TILE+8,2*TILE-16,2.5*TILE-16,2,["#b56c59","#5d8da5","#9270a8"][i]);
-  circle(x+TILE,2*TILE+35,13,"#fff9e9");
-  line(x+15,2*TILE+75,x+TILE*2-15,2*TILE+75,"#ffffff",2);
- }
- // Neon sign
- text("AI OFFICE",13*TILE,3*TILE,23,"#7de6ff");
-}
-
-// CHARACTER DRAWING
-function drawCharacter(p,isPlayer=false){
- const x=p.x,y=p.y;
- const moving=p.walking;
- const bob=moving?Math.sin(p.frame*12)*2:Math.sin(time*2+p.phase)*1.2;
- const skin=p.skin||"#c99572";
- const hair=p.hair||"#30231d";
- const clothes=p.color||"#5486a7";
-
- // Shadow
- ctx.fillStyle="#0005";
- ctx.beginPath();ctx.ellipse(x,y+12,20,8,0,0,Math.PI*2);ctx.fill();
-
- ctx.save();
- ctx.translate(x,y+bob);
-
- // Legs
- const step=moving?Math.sin(p.frame*12)*5:0;
- line(-7,6,-8-step,20,"#30343b",7);
- line(7,6,8+step,20,"#30343b",7);
- line(-8-step,20,-12-step,22,"#20252c",6);
- line(8+step,20,12+step,22,"#20252c",6);
-
- // Body and clothing
- rounded(-14,-19,28,29,8,clothes);
- rounded(-12,-17,24,8,3,"#ffffff22");
- line(-9,-10,-9,2,"#ffffff22",1);
-
- // Arms
- line(-13,-13,-20,-1,"#d4a07c",6);
- line(13,-13,20,-1,"#d4a07c",6);
- circle(-20,-1,4,skin);
- circle(20,-1,4,skin);
-
- // Neck
- ctx.fillStyle=skin;ctx.fillRect(-4,-26,8,8);
-
- // Head
- circle(0,-35,13,skin);
-
- // Ears
- circle(-13,-35,3,skin);circle(13,-35,3,skin);
-
- // Hair
- ctx.fillStyle=hair;
- ctx.beginPath();
- ctx.arc(0,-38,13,Math.PI,Math.PI*2);
- ctx.lineTo(12,-35);
- ctx.quadraticCurveTo(5,-48,-12,-35);
- ctx.fill();
-
- // Face
- circle(-4,-35,1.5,"#28221e");
- circle(4,-35,1.5,"#28221e");
- line(-3,-28,3,-28,"#75473b",1.3);
-
- // Hair highlights
- line(-7,-43,-2,-47,"#ffffff22",1);
- if(isPlayer){
-  ctx.strokeStyle="#7ee7ff";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(0,-35,16,0,Math.PI*2);ctx.stroke();
- }
- ctx.restore();
-
- // Name label
- if(!isPlayer){
-  ctx.font="bold 10px Arial";ctx.textAlign="center";
-  ctx.fillStyle="#0009";ctx.fillText(p.name,x+1,y-58);
-  ctx.fillStyle="#ffffff";ctx.fillText(p.name,x,y-59);
- }
-}
-
-// EMPLOYEES
-const employees=[
- ["Maya","Office Manager","Reviewing schedules","#b96b83","#39251f"],
- ["Leo","Software Developer","Writing code","#4c7fae","#29221f"],
- ["Priya","Marketing Director","Planning a campaign","#d49a50","#2c211d"],
- ["Sam","Data Analyst","Analyzing reports","#4b957f","#31221e"],
- ["Nora","Designer","Designing graphics","#926db9","#3b2924"],
- ["Kai","IT Specialist","Fixing computers","#558ba3","#211d1b"],
- ["Zoe","HR Manager","Checking employee records","#c87552","#51372a"],
- ["Omar","Researcher","Researching AI tools","#8d9656","#30241f"]
-];
-
-const desks=[
- [4,5],[10,5],[16,5],
- [4,10],[10,10],[16,10],
- [4,15],[10,15]
-];
-
-const staff=employees.map((e,i)=>{
- const [dx,dy]=desks[i];
- furniture.push({x:dx*TILE-40,y:dy*TILE-8,w:80,h:35,type:"desk"});
- furniture.push({x:dx*TILE,y:dy*TILE+53,type:"chair"});
- return {
-  name:e[0],role:e[1],task:e[2],
-  color:e[3],hair:e[4],skin:"#d3a07d",
-  x:dx*TILE,y:dy*TILE+72,
-  homeX:dx*TILE,homeY:dy*TILE+72,
-  state:"Working",met:false,bonks:0,
-  breakTime:30+Math.random()*30,
-  phase:i,walking:false,frame:0
- };
-});
-
-// GUESTS
-const guests=[
- {name:"Derek",x:29*TILE,y:7*TILE,color:"#9d5b50",hair:"#34231d",dialog:"I was told this office had free snacks. Where are they?"},
- {name:"Brandon",x:37*TILE,y:12*TILE,color:"#588c9b",hair:"#29231e",dialog:"I'm supposed to be working, but I'm just hanging out."},
- {name:"Chad",x:41*TILE,y:5*TILE,color:"#a08b48",hair:"#392a23",dialog:"This place is absolutely ridiculous."}
-];
-
-const vivian={
- name:"Vivian",x:35*TILE,y:25*TILE,color:"#9865a5",hair:"#38241f",
- dialog:"The view is nice tonight. Don't tell the boss I'm out here.",
- skin:"#d6a17d"
-};
-
-const people=[...staff,...guests,vivian];
-
-// SET UP FURNITURE
-furniture.push(
- {x:30*TILE,y:3*TILE,w:3.5*TILE,h:1.1*TILE,type:"sofa",color:"#765488"},
- {x:36*TILE,y:3*TILE,w:3.5*TILE,h:1.1*TILE,type:"sofa",color:"#426c82"},
- {x:34*TILE,y:9*TILE,w:2.5*TILE,h:1.3*TILE,type:"table"},
- {x:29*TILE,y:17*TILE,type:"plant"},
- {x:42*TILE,y:18*TILE,type:"plant"},
- {x:2*TILE,y:18*TILE,type:"plant"},
- {x:22*TILE,y:18*TILE,type:"plant"}
-);
-
-// DRAW WALLS AND ROOMS
-function drawRoomDetails(){
- // Balcony railings
- ctx.strokeStyle="#9aaeb6";ctx.lineWidth=7;
- ctx.beginPath();
- ctx.moveTo(27*TILE,31*TILE);
- ctx.lineTo(44*TILE,31*TILE);
- ctx.moveTo(27*TILE,20*TILE);
- ctx.lineTo(27*TILE,31*TILE);
- ctx.stroke();
- for(let x=28*TILE;x<44*TILE;x+=TILE){
-  line(x,30.8*TILE,x,31.5*TILE,"#b7c4c9",3);
- }
-
- // Interior walls
- ctx.fillStyle="#e3dfd4";
- ctx.fillRect(24*TILE,22,12,4*TILE);
- ctx.fillRect(24*TILE,10*TILE,12,3*TILE);
- ctx.fillRect(24*TILE,15*TILE,12,4*TILE);
- ctx.fillRect(26*TILE,22,12,4*TILE);
- ctx.fillRect(26*TILE,15*TILE,12,3*TILE);
-
- // Hallway floor strips
- ctx.fillStyle="#b0a99c";
- ctx.fillRect(24*TILE,6*TILE,3*TILE,14*TILE);
- ctx.fillRect(24*TILE,19*TILE,5*TILE,3*TILE);
- ctx.fillRect(24*TILE,17*TILE,3*TILE,4*TILE);
-}
-
-// INTERACTIONS
-function nearest(){
- let found=null,best=100;
- for(const p of people){
-  const d=Math.hypot(player.x-p.x,player.y-p.y);
-  if(d<best){best=d;found=p;}
- }
- return best<95?found:null;
-}
-function openDialog(name,message,buttons){
- document.getElementById("dialogName").textContent=name;
- document.getElementById("dialogText").textContent=message;
- const area=document.getElementById("dialogActions");
- area.innerHTML="";
- buttons.forEach(b=>{
-  const btn=document.createElement("button");
-  btn.textContent=b.label;btn.onclick=b.action;area.appendChild(btn);
+function nearestPerson() {
+ let options=[
+  ...employees.map(e=>({person:e,x:e.x,y:e.y})),
+  ...guests.map(g=>({person:g,x:g.x,y:g.y})),
+  {person:vivian,x:vivian.x,y:vivian.y}
+ ];
+ options.push({person:{name:"Coffee Machine",kind:"coffee"},x:95,y:260});
+ options.push({person:{name:"Bong",kind:"bong"},x:906,y:596});
+ options.push({person:{name:"Meeting Table",kind:"meeting"},x:340,y:540});
+ options.push({person:{name:"Arcade Machine",kind:"arcade"},x:710,y:110});
+ let best=null,dist=Infinity;
+ options.forEach(o=>{
+   const d=Math.hypot(player.x-o.x,player.y-o.y);
+   if(d<dist){dist=d;best=o;}
  });
- document.getElementById("dialog").style.display="block";
- activeDialog=name;
+ return dist<75?best:null;
 }
-function closeDialog(){
- document.getElementById("dialog").style.display="none";
- activeDialog=null;
+function showDialog(title,text) {
+ $("dialogTitle").textContent=title;
+ $("dialogText").textContent=text;
+ $("dialog").classList.add("open");
 }
-function interact(){
- if(activeDialog){closeDialog();return;}
- const p=nearest();
- if(!p){toast("Nobody close enough!");return;}
-
- if(staff.includes(p)){
-  meetings++;p.met=true;
-  openDialog(p.name+" — "+p.role,
-   p.name+": "+p.task+".",
-   [
-    {label:"Tell me more",action:()=>{
-     closeDialog();
-     openDialog(p.name,p.name+": "+p.task+". Everything is coming along nicely!",[
-      {label:"Nice!",action:closeDialog},
-      {label:"Goodbye",action:closeDialog}
-     ]);
-     say(p.task);
-    }},
-    {label:"Goodbye",action:closeDialog}
-   ]);
-  say(p.name+". "+p.task);
- }else if(p===vivian){
-  openDialog("Vivian",p.dialog,[
-   {label:"What's out here?",action:()=>{closeDialog();say("Just enjoying the night.");}},
-   {label:"Use bong",action:()=>{closeDialog();smoke();}},
-   {label:"Goodbye",action:closeDialog}
-  ]);
-  say(p.dialog);
- }else{
-  openDialog(p.name,p.dialog,[
-   {label:"Say hello",action:()=>{closeDialog();say("Hey there!");}},
-   {label:"Goodbye",action:closeDialog}
-  ]);
-  say(p.dialog);
+function interact() {
+ const n=nearestPerson();
+ if(!n) {showToast("MOVE CLOSER TO SOMETHING");return;}
+ const p=n.person;
+ sfx("select");
+ if(p.kind==="coffee") {
+   showDialog("COFFEE MACHINE","Fresh coffee is ready. The office runs on caffeine and questionable decisions.");
+ } else if(p.kind==="bong") {
+   bongAction();
+ } else if(p.kind==="meeting") {
+   startMeeting();
+ } else if(p.kind==="arcade") {
+   money+=10;sfx("coin");addText("+¢10",p.x,p.y-15,"#ffe28a");
+   showDialog("ARCADE MACHINE","You won a tiny office arcade bonus. +¢10!");
+   updateTop();
+ } else if(employees.includes(p)) {
+   showDialog(p.name+" — "+p.role,p.personality+". Current task: "+p.task+".");
+   p.bubble="Hey, boss!";
+   p.bubbleTimer=3;
+ } else if(guests.includes(p)) {
+   showDialog(p.name,"Hey! We're hanging out in the fun room. Try one of your silly office toys!");
+ } else if(p===vivian) {
+   showDialog("VIVIAN","Hey! Nice night out here. The stars look amazing tonight.");
  }
- updateStats();sound(520);
 }
-
-function switchWeapon(){
- weaponIndex=(weaponIndex+1)%weapons.length;
- toast("Equipped: "+weapons[weaponIndex]);
- sound(650);
+function bongAction() {
+ sfx("bong");
+ for(let i=0;i<12;i++)addParticle(906+rand(-5,10),590+rand(-3,5),"#d6c8ec","smoke");
+ effects.push({type:"smoke",x:910,y:575,life:1.6,age:0});
+ addText("☁ RELAX",900,560,"#e7d5ff");
+ showDialog("BALCONY BREAK","A little break from the office. Vivian smiles as the smoke drifts into the night air.");
 }
-function bonk(){
- let target=null,best=105;
- guests.forEach(g=>{
-  const d=Math.hypot(player.x-g.x,player.y-g.y);
-  if(d<best){best=d;target=g;}
+function startMeeting() {
+ meetings++;
+ meetingActive=true;meetingUntil=gameTime+16;
+ employees.forEach(e=>{
+   e.bubble="Meeting time!";
+   e.bubbleTimer=4;
+   if(e.state==="working")e.task="Attending team meeting";
  });
- if(!target){toast("Get closer to a guest!");return;}
- target.bonks++;bonks++;
- target.hit=0.5;
- toast(weapons[weaponIndex]+" BONK! "+target.name);
- sound(weaponIndex===1?250:180,.2);
- say("Hey!");
- updateStats();
+ sfx("meeting");
+ activityText="A team meeting is in progress.";
+ showDialog("TEAM MEETING","The whole team is checking in. Employees will return to their normal tasks after the meeting.");
 }
-function smoke(){
- toast("Vivian takes a puff... *poof*");
- sound(190,.3);
- for(let i=0;i<8;i++){
-  smokeParticles.push({
-   x:vivian.x+Math.random()*25-12,
-   y:vivian.y-55,
-   r:5+Math.random()*6,
-   life:1.5
-  });
- }
-}
-const smokeParticles=[];
-
-// SOUND
-function sound(freq=450,duration=.12){
- if(muted)return;
- try{
-  const ac=new(window.AudioContext||window.webkitAudioContext)();
-  const o=ac.createOscillator(),g=ac.createGain();
-  o.frequency.value=freq;
-  g.gain.setValueAtTime(.07,ac.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+duration);
-  o.connect(g);g.connect(ac.destination);
-  o.start();o.stop(ac.currentTime+duration);
-  setTimeout(()=>ac.close(),500);
- }catch(e){}
-}
-function say(message){
- if(muted||!window.speechSynthesis)return;
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(message);
- u.rate=1;u.pitch=1.05;speechSynthesis.speak(u);
-}
-
-// STAFF BREAKS
-function updateStaff(dt){
- for(const p of staff){
-  p.breakTime-=dt;
-  if(p.breakTime<=0&&p.state==="Working"){
-   p.state="Coffee break";
-   p.targetX=23*TILE;
-   p.targetY=8*TILE;
-  }
-  if(p.state==="Coffee break"||p.state==="Returning"){
-   const tx=p.state==="Coffee break"?p.targetX:p.homeX;
-   const ty=p.state==="Coffee break"?p.targetY:p.homeY;
-   const dx=tx-p.x,dy=ty-p.y;
-   const d=Math.hypot(dx,dy);
-   if(d>4){
-    p.x+=dx/d*65*dt;
-    p.y+=dy/d*65*dt;
-    p.walking=true;
-    p.frame+=dt;
-   }else if(p.state==="Coffee break"){
-    p.state="Returning";
-   }else{
-    p.state="Working";
-    p.breakTime=35+Math.random()*40;
-    p.walking=false;
-   }
-  }
- }
-}
-
-// PLAYER MOVEMENT
-function updatePlayer(dt){
- let x=0,y=0;
- if(keys.w||keys.arrowup)y--;
- if(keys.s||keys.arrowdown)y++;
- if(keys.a||keys.arrowleft)x--;
- if(keys.d||keys.arrowright)x++;
- x+=joystick.x;y+=joystick.y;
- const length=Math.hypot(x,y);
- if(length>1){x/=length;y/=length;}
- player.walking=length>.1;
- if(player.walking){
-  player.x+=x*player.speed*dt;
-  player.y+=y*player.speed*dt;
-  player.frame+=dt;
-  player.direction=Math.atan2(y,x);
- }
-
- player.x=Math.max(35,Math.min(world.width-35,player.x));
- player.y=Math.max(35,Math.min(world.height-35,player.y));
-
- // Prevent walking through outer and interior walls.
- const radius=13;
- for(const w of walls){
-  if(player.x+radius>w.x&&player.x-radius<w.x+w.w&&
-     player.y+radius>w.y&&player.y-radius<w.y+w.h){
-   if(x>0)player.x=w.x-radius;
-   if(x<0)player.x=w.x+w.w+radius;
-   if(y>0)player.y=w.y-radius;
-   if(y<0)player.y=w.y+w.h+radius;
-  }
- }
-}
-
-// CAMERA
-function updateCamera(){
- camera.x=player.x-W/2;
- camera.y=player.y-H/2;
- camera.x=Math.max(0,Math.min(world.width-W,camera.x));
- camera.y=Math.max(0,Math.min(world.height-H,camera.y));
-}
-
-// MAIN DRAW
-function render(){
- ctx.clearRect(0,0,W,H);
- ctx.save();
- ctx.translate(-camera.x,-camera.y);
-
- floor();
- drawWindows();
- drawDecor();
- drawFurniture();
- drawRoomDetails();
-
- // Employees and visitors
- const ordered=[...staff,...guests,vivian,player].sort((a,b)=>a.y-b.y);
- ordered.forEach(p=>{
-  if(p.hit!==undefined&&p.hit>0){
-   p.hit-=1/60;
-   ctx.save();ctx.translate(p.x,p.y);
-   ctx.rotate(Math.sin(time*30)*.15);
-   ctx.translate(-p.x,-p.y);
-   drawCharacter(p);
-   ctx.restore();
-  }else{
-   drawCharacter(p,p===player);
-  }
+function endMeeting() {
+ meetingActive=false;
+ employees.forEach(e=>{
+   if(e.state==="working")e.task=choice(["Planning next steps","Working on a project","Reviewing team notes","Building new ideas"]);
+   e.bubble="Back to it!";
+   e.bubbleTimer=2;
  });
+ activityText="The team meeting has finished.";
+}
 
- // Smoke particles
- smokeParticles.forEach(p=>{
-  circle(p.x-camera.x,p.y-camera.y,p.r,"#dce4e8aa");
- });
+/* ---------- Fun room: weapons and bonks ---------- */
 
- // Interaction indicator
- const n=nearest();
- if(n){
-  circle(n.x,n.y-65,4,"#83eaff");
-  text("INTERACT",n.x,n.y-77,10,"#ffffff");
+function useWeapon() {
+ const nearby=guests.map(g=>({g,d:Math.hypot(player.x-g.x,player.y-g.y)}))
+   .sort((a,b)=>a.d-b.d)[0];
+ if(!nearby || nearby.d>100) {
+   showToast("GET CLOSER TO A GUEST");
+   return;
  }
-
- // World lighting overlay
- const glow=ctx.createRadialGradient(
-  player.x,player.y,60,player.x,player.y,650
- );
- glow.addColorStop(0,"#ffffff00");
- glow.addColorStop(1,"#09101b38");
- ctx.fillStyle=glow;
- ctx.fillRect(camera.x,camera.y,W,H);
-
- ctx.restore();
-
- // Small location label
- let area="MAIN OFFICE";
- if(player.x>26*TILE&&player.y<17*TILE)area="FUN ROOM";
- if(player.x>26*TILE&&player.y>19*TILE)area="BALCONY";
- text(area,W/2,25,11,"#ffffffcc");
+ const g=nearby.g;
+ g.bonked=2;
+ bonks++;
+ money+=2;
+ sfx(selectedWeapon===3?"pie":"bonk");
+ const w=weapons[selectedWeapon];
+ addText(w.name.toUpperCase()+"!",g.x,g.y-34,w.color);
+ effects.push({type:selectedWeapon===3?"pie":"bonk",x:g.x,y:g.y-15,r:12,life:.7,color:w.color});
+ for(let i=0;i<12;i++)addParticle(g.x,g.y-10,choice(["#ffe28a","#ff7ab9","#6ce4e0","#c5a2ff"]));
+ g.x+=rand(-5,5);g.y+=rand(-3,3);
+ activityText="You bonked "+g.name+" with the "+w.name+".";
+ showToast("BONK! "+g.name+" · "+w.name);
+ updateTop();
+}
+function cycleWeapon() {
+ selectedWeapon=(selectedWeapon+1)%weapons.length;
+ $("interactBtn").textContent=weapons[selectedWeapon].emoji+" "+weapons[selectedWeapon].name;
+ sfx("select");
 }
 
-// DASHBOARD
-function updateStats(){
- document.getElementById("stats").textContent=
- "Employees: 8 | Meetings: "+meetings+" | Bonks: "+bonks;
- const list=document.getElementById("staffList");
- list.innerHTML="";
- staff.forEach(p=>{
-  const row=document.createElement("div");
-  row.className="employeeRow";
-  row.innerHTML="<b>"+p.name+"</b> — "+p.role+
-   "<br><span style='color:#a9c2db'>"+p.state+": "+p.task+"</span>";
-  list.appendChild(row);
- });
- guests.forEach(p=>{
-  const row=document.createElement("div");
-  row.className="employeeRow";
-  row.innerHTML="<b>"+p.name+"</b> — Guest<br>Bonks: "+p.bonks;
-  list.appendChild(row);
- });
+/* ---------- HUD and dashboard ---------- */
+
+function updateTop() {
+ $("money").textContent="¢ "+money.toLocaleString();
+ $("day").textContent="DAY "+String(day).padStart(2,"0");
 }
-function toggleDashboard(){
- const d=document.getElementById("dashboard");
- d.style.display=d.style.display==="block"?"none":"block";
- updateStats();
-}
-function toggleMute(){
- muted=!muted;
- document.getElementById("muteBtn").textContent=muted?"SOUND OFF":"SOUND ON";
- if(muted&&speechSynthesis)speechSynthesis.cancel();
-}
-let toastTimer;
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;el.style.display="block";
+function showToast(text) {
+ const el=$("toast");el.textContent=text;el.classList.add("show");
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.style.display="none",1800);
+ toastTimer=setTimeout(()=>el.classList.remove("show"),1800);
+}
+function openDashboard() {
+ const panel=$("panel");
+ panel.classList.toggle("open");
+ if(panel.classList.contains("open"))renderDashboard();
+}
+function renderDashboard() {
+ $("staffList").innerHTML=employees.map(e=>{
+   const state=e.state==="working"?"AT DESK":e.state==="coffee"?"COFFEE BREAK":e.state==="returning"?"RETURNING":"WALKING";
+   return `<div class="staff-card">
+     <strong style="color:${e.color}">● ${e.name}</strong>
+     <small> · ${e.role}</small><br>
+     <span class="status">${state}</span><br>
+     <small>${e.task}</small>
+   </div>`;
+ }).join("");
+ $("activity").textContent=activityText;
+ const working=employees.filter(e=>e.state==="working").length;
+ $("productivity").textContent=working+" / 8 employees at their desks · "+bonks+" fun-room bonks · "+meetings+" meetings held.";
 }
 
-// INITIALIZE
-drawBuilding();
+/* ---------- Minimap ---------- */
 
-let last=performance.now();
-function loop(now){
- const dt=Math.min((now-last)/1000,.05);
- last=now;time+=dt;
-
- updatePlayer(dt);
- updateStaff(dt);
- updateCamera();
-
- smokeParticles.forEach(p=>{
-  p.y-=dt*20;p.x+=dt*5;p.life-=dt;
-  p.r+=dt*3;
+function drawMinimap() {
+ const x=518,y=300,w=112,h=76;
+ outline(x,y,w,h,"#3a315c","#1c1932");
+ zones.forEach(z=>{
+   rect(x+z.x/world.width*(w-8)+4,y+z.y/world.height*(h-8)+4,
+     z.w/world.width*(w-8),z.h/world.height*(h-8),z.floor);
  });
- for(let i=smokeParticles.length-1;i>=0;i--){
-  if(smokeParticles[i].life<=0)smokeParticles.splice(i,1);
- }
+ desks.forEach(d=>rect(x+d.x/world.width*(w-8)+4,y+d.y/world.height*(h-8)+4,3,3,"#fff0b2"));
+ const p=worldToMini(player.x,player.y,x,y,w,h);
+ rect(p.x-2,p.y-2,5,5,"#5cf4ec");
+ const c1=worldToMini(camera.x-W/(2*camera.zoom),camera.y-H/(2*camera.zoom),x,y,w,h);
+ const c2=worldToMini(camera.x+W/(2*camera.zoom),camera.y+H/(2*camera.zoom),x,y,w,h);
+ ctx.strokeStyle="#fff1b2";ctx.lineWidth=1;ctx.strokeRect(c1.x,c1.y,c2.x-c1.x,c2.y-c1.y);
+}
+function worldToMini(wx,wy,x,y,w,h) {
+ return {x:x+4+wx/world.width*(w-8),y:y+4+wy/world.height*(h-8)};
+}
 
- render();
+/* ---------- Render ---------- */
+
+function render() {
+ // Draw the world in the fixed logical-resolution canvas.
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle="#24203e";ctx.fillRect(0,0,W,H);
+ ctx.save();
+ ctx.translate(W/2,H/2);
+ ctx.scale(camera.zoom,camera.zoom);
+ ctx.translate(-camera.x,-camera.y);
+ ctx.imageSmoothingEnabled=false;
+ drawWorld();
+ ctx.restore();
+
+ // Screen-space minimap and controls hint.
+ drawMinimap();
+ // Zoom display
+ outline(10,350,80,24,"#292447","#766194");
+ pixelText("ZOOM "+Math.round(camera.zoom*100)+"%",50,366,8,"#fff0d2","center");
+}
+
+/* ---------- Main update loop ---------- */
+
+let lastFrame=0;
+function update(dt) {
+ if(!running)return;
+ gameTime+=dt;
+ updatePlayer(dt);
+ updateEmployees(dt);
+ updateEffects(dt);
+ if(meetingActive && gameTime>=meetingUntil)endMeeting();
+ if(gameTime>day*180) {day++;updateTop();}
+ // occasional ambient dust / screen sparkle
+ if(Math.random()<dt*.7)addParticle(rand(50,980),rand(50,700),"#fff0b4");
+}
+function loop(t) {
+ const dt=Math.min(.04,(t-lastFrame)/1000||0);
+ lastFrame=t;
+ update(dt);
+ if(running)render();
  requestAnimationFrame(loop);
 }
-updateStats();
-requestAnimationFrame(loop);
-toast("Welcome to your office!");
 
+/* ---------- Buttons ---------- */
+
+$("startBtn").addEventListener("click",()=>{
+ $("menu").style.display="none";
+ running=true;
+ initAudio();startMusic();sfx("success");
+ centerCamera();
+ showToast("WELCOME TO YOUR OFFICE!");
+});
+$("menuBong").addEventListener("click",()=>{
+ menuSmoke++;
+ sfx("bong");
+ const card=$("menu-card");
+ card.style.transform=`translateY(${menuSmoke%2?'-3px':'0px'})`;
+ showToast("TAKE A BREATH...");
+});
+$("soundBtn").addEventListener("click",toggleSound);
+$("zoomIn").addEventListener("click",()=>{setZoom(camera.zoom*1.2);cameraTouched=true;clampCamera();sfx("click");});
+$("zoomOut").addEventListener("click",()=>{setZoom(camera.zoom/1.2);cameraTouched=true;clampCamera();sfx("click");});
+$("mapBtn").addEventListener("click",()=>{centerCamera();sfx("select");});
+$("dashboardBtn").addEventListener("click",openDashboard);
+$("closePanel").addEventListener("click",()=>$("panel").classList.remove("open"));
+$("meetBtn").addEventListener("click",startMeeting);
+$("interactBtn").addEventListener("click",()=>{
+ if(selectedWeapon===0 && nearestPerson() && guests.includes(nearestPerson().person))useWeapon();
+ else interact();
+});
+$("dialogClose").addEventListener("click",()=>$("dialog").classList.remove("open"));
+$("dialog").addEventListener("click",e=>{if(e.target===$("dialog"))$("dialog").classList.remove("open");});
+
+// Tap the interact button's label area to cycle weapons with a long press,
+// and use the dedicated keyboard shortcut to cycle.
+let weaponPressTimer=null;
+$("interactBtn").addEventListener("contextmenu",e=>{e.preventDefault();cycleWeapon();});
+$("interactBtn").addEventListener("pointerdown",()=>{
+ weaponPressTimer=setTimeout(cycleWeapon,650);
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>$("interactBtn").addEventListener(ev,()=>{
+ if(weaponPressTimer)clearTimeout(weaponPressTimer);
+}));
+
+window.addEventListener("keydown",e=>{
+ if(e.key.toLowerCase()==="e")interact();
+ if(e.key.toLowerCase()==="q")cycleWeapon();
+ if(e.key.toLowerCase()===" " && running) {
+   e.preventDefault();
+   if(nearestPerson() && guests.includes(nearestPerson().person))useWeapon();
+   else interact();
+ }
+ if(e.key==="Escape") {
+   $("panel").classList.remove("open");
+   $("dialog").classList.remove("open");
+ }
+});
+
+/* ---------- Responsive canvas ---------- */
+
+function resize() {
+ // The canvas stays at a fixed logical resolution. CSS scales it
+ // using pixelated rendering so the internal pixel grid stays crisp.
+ canvas.style.width="100%";
+ canvas.style.height="100%";
+}
+window.addEventListener("resize",resize);
+resize();
+updateTop();
+render();
+requestAnimationFrame(loop);
+
+})();
 </script>
 </body>
 </html>
