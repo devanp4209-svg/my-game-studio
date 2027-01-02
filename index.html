@@ -752,7 +752,6 @@ for(const tk of PROJ.tasks){
  }
  if(tk.status==='working'){
   if(inMeeting(tk.owner)){tk.note='In a meeting';continue;}
-  const e=emps[tk.owner];
   const rate=6.5*(0.65+0.35*e.focus/100)*(0.65+0.35*e.energy/100);
   tk.workDone=Math.min(tk.work,tk.workDone+rate*dt);
   tk.pct=Math.round(tk.workDone/tk.work*100);
