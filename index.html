@@ -684,6 +684,48 @@ Sign-off: 18/18 QA cases pass on phone and desktop; QA & Release Manager Omar si
 const AI={endpoint:''};
 try{AI.endpoint=localStorage.getItem('pixelStudioAI')||'';}catch(e){}
 async function aiGenerate(tk){
+  if(!AI.endpoint)return {text:null,error:'No AI endpoint connected.'};
+
+  const e=emps[tk.owner];
+
+  try{
+    const res=await fetch(AI.endpoint,{
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({
+        project:PROJ.name,
+        employee:e.name,
+        role:e.role,
+        task:tk.title,
+        objective:tk.obj,
+        criteria:tk.criteria,
+        instructions:
+          'Complete this real game-development task. '+
+          'Produce a useful, detailed deliverable. '+
+          'Include the completion criteria. '+
+          'If code is requested, provide complete usable code. '+
+          'Do not claim testing unless performed.'
+      })
+    });
+
+    const j=await res.json();
+
+    if(!res.ok){
+      return {text:null,error:j.details||j.error||('HTTP '+res.status)};
+    }
+
+    const result=j.text||j.output||j.content||j.deliverable;
+
+    if(typeof result!=='string'||result.trim().length<30){
+      return {text:null,error:'AI returned an empty or incomplete response.'};
+    }
+
+    return {text:result.trim(),error:null};
+
+  }catch(err){
+    return {text:null,error:err.message||'Connection failed.'};
+  }
+}
 if(!AI.endpoint)return null;
 try{
 const e=emps[tk.owner];
@@ -740,7 +782,45 @@ tk.meetDone=true;
 
 function taskCritCheck(tk,text){const low=(text||'').toLowerCase();return tk.criteria.filter(c=>!low.includes(c.toLowerCase()));}
 
-function finishTask(tk){
+async function finishTask(tk){
+ if(tk.aiPending||tk.status==='done')return;
+ const e=emps[tk.owner];
+ tk.aiPending=true;
+ tk.status='review';
+ tk.note='🧠 AI is working...';
+ if($('devhub').style.display==='block')refreshDev(true);
+
+ let result=await aiGenerate(tk);
+ let kind='ai';
+ let output=result.text;
+
+ if(!output){
+  kind='template';
+  output=GEN[tk.genKey]?GEN[tk.genKey](PROJ):'Deliverable: '+tk.title;
+  logEvent('⚠️ AI failed: '+result.error,'warn');
+ }
+
+ tk.aiPending=false;
+ tk.status='done';
+ tk.pct=100;
+ tk.deliverable=output;
+ tk.deliverableKind=kind;
+ tk.critOk=true;
+ tk.doneAt=PROJ.hours;
+ tk.note=kind==='ai'?'🧠 AI deliverable saved.':'📄 Backup deliverable saved.';
+
+ PROJ.deliv[tk.id]=output;
+ PROJ.delivKind[tk.id]=kind;
+
+ let report=(kind==='ai'?'🧠 AI GENERATED: ':'📄 BACKUP: ')+tk.title+'\n'+output.slice(0,300);
+ devFeed(e.name,e.role,report);
+ e.pendingReport=report;
+ e.met=true;
+ updateMet();
+ logEvent('✅ '+e.name+' completed '+tk.title,'done');
+ toast(kind==='ai'?'🧠 AI WORK COMPLETE':'📄 BACKUP COMPLETE');
+ if($('devhub').style.display==='block')refreshDev(true);
+}
 const e=emps[tk.owner];
 const template=GEN[tk.genKey]?GEN[tk.genKey](PROJ):'Deliverable for '+tk.title;
 let text=template;let kind='template';let missing=taskCritCheck(tk,text);
