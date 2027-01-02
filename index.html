@@ -32,6 +32,38 @@ button{touch-action:manipulation;cursor:pointer;font:bold 13px monospace}
 .employee button{padding:4px 8px;margin-top:4px}
 .bar{height:7px;background:#d9c9a8;border-radius:4px;overflow:hidden;margin:3px 0}
 .bar i{display:block;height:100%}
+/* ---- Game Dev Command Center ---- */
+#devhub{position:fixed;inset:8px;z-index:32;display:none;overflow:auto;touch-action:pan-y;background:#fff4dc;color:#33244a;border:4px solid #33244a;border-radius:9px;padding:12px;box-shadow:0 5px 0 #120c1f}
+#devhub h2{margin:8px 0 4px;font-size:17px}
+#devhub h3{margin:14px 0 6px;font-size:14px;border-bottom:2px dashed #b99a70;padding-bottom:4px}
+#devhub button{padding:9px 12px;background:#ffcf4a;border:2px solid #33244a;border-radius:5px;font-weight:bold;margin:3px 4px 3px 0;min-height:38px}
+#devhub button.ghost{background:#fff4dc}
+#devhub button.big{display:block;width:100%;padding:14px;font-size:15px;background:#ff77d4;color:#fff;text-shadow:1px 1px #33244a;margin:8px 0}
+#devhub button:disabled{opacity:.45}
+#devhub .pill{display:inline-block;padding:3px 8px;border:2px solid #33244a;border-radius:20px;font-size:11px;font-weight:bold;margin:2px 4px 2px 0;background:#e8dcff}
+#devhub .pill.run{background:#8fe0c0}#devhub .pill.pause{background:#ffd75e}#devhub .pill.done{background:#7bd88f}#devhub .pill.cancel{background:#ff9a9a}
+#devhub .card{border:3px solid #33244a;border-radius:6px;padding:8px;margin:7px 0;background:#fffaf0}
+#devhub .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#devhub .card small{font-size:11px}
+#devhub .task{border-left:5px solid #b99a70;padding:5px 8px;margin:5px 0;background:#fff}
+#devhub .task.working{border-left-color:#4fc3f7}
+#devhub .task.review{border-left-color:#ff77d4}
+#devhub .task.done{border-left-color:#7bd88f}
+#devhub .task.locked{opacity:.6}
+#devhub .task .t{display:flex;justify-content:space-between;gap:6px}
+#devhub .ms{padding:6px 8px;border:2px solid #33244a;border-radius:5px;margin:4px 0;background:#fff}
+#devhub .ms.over{background:#ffe0e0}
+#devhub .ms.ok{background:#e2f7d6}
+#devhub .feed{font-size:11px;padding:4px 6px;border-bottom:1px dashed #b99a70;background:#fff}
+#devhub pre{white-space:pre-wrap;word-break:break-word;font:12px monospace;background:#241b35;color:#fff4dc;padding:10px;border-radius:6px;max-height:46vh;overflow:auto}
+#dlg{position:fixed;inset:10px;z-index:40;display:none;overflow:auto;touch-action:pan-y;background:#fff4dc;color:#33244a;border:4px solid #33244a;border-radius:9px;padding:12px}
+#dlg button{padding:9px 12px;background:#ffcf4a;border:2px solid #33244a;border-radius:5px;font-weight:bold}
+#toasts{position:fixed;left:8px;right:8px;top:calc(100px + env(safe-area-inset-top));z-index:25;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+#toasts div{background:#33244a;color:#fff4dc;border:2px solid #ffcf4a;border-radius:6px;padding:7px 9px;font:bold 11px monospace;box-shadow:0 3px 0 #120c1f}
+#hudchip{position:fixed;z-index:14;left:8px;top:calc(96px + env(safe-area-inset-top));display:none;padding:7px 9px;background:#33244a;color:#fff4dc;border:2px solid #ffcf4a;border-radius:8px;font:bold 11px monospace;box-shadow:0 3px 0 #120c1f}
+#hudchip b{color:#7bd88f}
+#hudbar{height:6px;background:#fff4dc33;border-radius:3px;margin-top:4px;overflow:hidden;width:120px;max-width:34vw}
+#hudbar i{display:block;height:100%;background:#ffcf4a}
 </style>
 </head>
 <body>
@@ -43,6 +75,34 @@ button{touch-action:manipulation;cursor:pointer;font:bold 13px monospace}
 <button class="ui" id="zoomIn">+</button>
 <button class="ui" id="fit">FIT</button>
 <button class="ui" id="dashButton">📋</button>
+<button class="ui" id="devButton">🛠 DEV</button>
+</div>
+<div id="hudchip"><span id="hudTxt">DEV: idle</span><div id="hudbar"><i style="width:0%"></i></div></div>
+<div id="toasts"></div>
+<div id="devhub">
+  <button class="ghost" id="closeDev">Close ✕</button>
+  <h2>🛠 GAME DEVELOPMENT COMMAND CENTER</h2>
+  <div id="devStatus"></div>
+  <div id="devActions"></div>
+  <h3>📈 Project Progress Dashboard</h3>
+  <div id="devProgress"></div>
+  <h3>🏁 Milestones &amp; Deadlines</h3>
+  <div id="devMilestones"></div>
+  <h3>👥 Team — task queues, current task &amp; completion</h3>
+  <div id="devTeam"></div>
+  <h3>🤝 Meetings &amp; collaboration</h3>
+  <div id="devMeetings" class="feed" style="border:2px solid #b99a70;border-radius:5px;max-height:130px;overflow:auto"></div>
+  <h3>📣 Reports feed</h3>
+  <div id="devFeed" class="feed" style="border:2px solid #b99a70;border-radius:5px;max-height:150px;overflow:auto"></div>
+  <h3>🧠 AI connection</h3>
+  <div id="devAI" style="font-size:11px"></div>
+  <p style="font-size:11px;color:#6b5a94">Employee work is a simulated office process: work points only count when prerequisites are done and the completion criteria of the task are met. Deliverables are real generated texts/code (offline templates) unless an AI endpoint is connected.</p>
+</div>
+<div id="dlg">
+  <button id="closeDlg">Close ✕</button>
+  <h2 id="dlgTitle">Deliverable</h2>
+  <div id="dlgMeta" style="font-size:11px;margin:4px 0 8px"></div>
+  <pre id="dlgBody"></pre>
 </div>
 <div id="joystick"><div id="joyBase"><div id="joyKnob"></div></div></div>
 <div id="hint">JOYSTICK TO WALK</div>
@@ -100,8 +160,8 @@ const rooms=[
 {id:'balcony',name:'Sky Balcony',x0:17,y0:17,x1:28,y1:25}];
 const GX0=0,GY0=0,GX1=28,GY1=25;
 function cellKind(x,y){
-let k=null;
-for(const r of rooms){if(x>=r.x0&&x<r.x1&&y>=r.y0&&y<r.y1){k=k?k+'+'+r.id:r.id;}}
+let k=null,n=0;
+for(const r of rooms){if(x>=r.x0&&x<r.x1&&y>=r.y0&&y<r.y1){n++;k=k?k+'+'+r.id:r.id;}}
 if(!k)return null;
 if(k==='office+fun'||k==='fun+balcony')return 'hall';
 return k;
@@ -188,14 +248,14 @@ R(sx-6,y+10,2,1,'#ff8f8f');R(sx+4,y+10,2,1,'#ff8f8f');
 }
 
 const team=[
-['Maya','Lead designer','Dreams in level maps','Sketching a lava level','Every level needs one secret room.'],
-['Leo','Programmer','Calm, runs on tea','Fixing a jump bug','It works on my machine.'],
-['Priya','Pixel artist','Perfectionist','Animating a slime','Every pixel has a job.'],
-['Sam','Composer','Hums constantly','Writing boss music','Boss music needs more drums.'],
-['Nora','QA tester','Breaks everything','Testing collision','I found 40 bugs before lunch.'],
-['Kai','Writer','Dramatic','Writing shop dialogue','The shopkeeper has a backstory.'],
-['Zoe','Producer','Loves checklists','Planning the demo','Small demo first. Big dreams second.'],
-['Omar','Marketing','Endlessly upbeat','Designing a logo','Our game needs a mascot.'],
+['Maya','Creative Director','Dreams in level maps','Sketching a lava level','Every game starts with one strong idea.'],
+['Leo','Lead Developer','Calm, runs on tea','Fixing a jump bug','It works on my machine.'],
+['Priya','Systems Analyst','Perfectionist','Balancing the numbers','A good system is one you never notice.'],
+['Sam','Marketing Manager','Endlessly upbeat','Designing a logo','Our game needs a mascot.'],
+['Nora','Project Manager','Loves checklists','Planning the demo','Small demo first. Big dreams second.'],
+['Kai','Game Designer','Dramatic','Designing controls','Every level teaches one new trick.'],
+['Zoe','UI/UX Designer','Obsessed with margins','Tweaking the pause menu','Buttons should feel clickable.'],
+['Omar','QA & Release Manager','Breaks everything','Testing collision','I found 40 bugs before lunch.'],
 ['Iris','UI designer','Obsessed with margins','Tweaking the pause menu','Buttons should feel clickable.'],
 ['Rex','Engineer','Loves shaders','Optimizing particles','60fps or bust.'],
 ['Luna','Narrative','Soft spoken','Writing side quests','Every NPC deserves a secret.'],
@@ -205,12 +265,12 @@ const team=[
 const extra=[
 ['I drew the map on a napkin.','Players should get lost, but only a little.'],
 ['It works on my machine.','Tea first, then bugs.'],
-['I need one more shade of green.','Every pixel has a job.'],
-['Listen: doo doo, da dum.','Silence is also a sound.'],
-['I pressed every button at once.','Found a door that goes nowhere.'],
-['The shopkeeper now has forty cousins.','Dialogue is ready by Friday. Probably.'],
-['We ship the demo on time. It is written down.','Checklist: demo, polish, snacks.'],
+['One more balance pass and the numbers sing.','I test the rules so players never have to.'],
 ['I made three logos today. All of them are mascots.','Everything is branding.'],
+['We ship the demo on time. It is written down.','Checklist: demo, polish, snacks.'],
+['Every level teaches exactly one new trick.','Controls first, spectacle second.'],
+['I moved that button two pixels. Perfection.','Now it feels clickable.'],
+['I pressed every button at once.','Found a door that goes nowhere.'],
 ['I moved that button two pixels. Perfection.','Now it feels clickable.'],
 ['Particles are up. Frame rate is holding.','60fps or bust.'],
 ['This side quest has a secret ending.','Every NPC deserves a secret.'],
@@ -226,7 +286,7 @@ const podCols=['#4f9d9a','#c05a8a','#4a78bd','#7a5cc9','#c9843a','#3f8f5f'];
 const officeDesks=[[1.4,2.0],[4.0,2.0],[6.6,2.0],[9.2,2.0],[1.4,4.9],[4.0,4.9],[6.6,4.9],[9.2,4.9]];
 const funPods=[[12.6,13.2],[15.2,13.2],[17.8,13.2],[12.6,15.6],[15.2,15.6],[17.8,15.6]];
 const emps=team.map((e,i)=>{
-let x,y,room;
+let x,y,room;const idx=i%8;
 if(i<8){x=officeDesks[i][0];y=officeDesks[i][1];room='office';}
 else{x=funPods[i-8][0];y=funPods[i-8][1];room='fun';}
 const r=(i*7+i%3)%40;
@@ -384,12 +444,12 @@ if(t<smokeUntil){disc(...iso(24.9,22.15,34),16,'#7bd88f22');}
 
 /* ---------------- weapons (Fun Room) ---------------- */
 const weapons=[
-{id:'pie',name:'🥧 Pie',color:'#ffd75e',use(e){e.mood=clamp(e.mood+18);e.focus=clamp(e.focus-10);spawnHit(e,'#ffd75e');tone(300,.12,.08);}},
-{id:'ball',name:'🔴 Dodgeball',color:'#ff5d6c',use(e){e.hp=clamp(e.hp-9,10,100);e.mood=clamp(e.mood+8);spawnHit(e,'#ff5d6c');noise(260,.1,.08);tone(180,.1,.08);}},
-{id:'nerf',name:'🔫 Nerf',color:'#7ef9ff',use(e){e.energy=clamp(e.energy-12);e.mood=clamp(e.mood+10);spawnHit(e,'#7ef9ff');tone(880,.07,.07);}},
-{id:'sword',name:'⚔️ Foam sword',color:'#b28dff',use(e){e.hp=clamp(e.hp-12,10,100);e.focus=clamp(e.focus-16);e.mood=clamp(e.mood+14);spawnHit(e,'#b28dff');tone(520,.1,.07);noise(700,.08,.05);}},
-{id:'water',name:'💦 Water gun',color:'#4fc3f7',use(e){e.coffee=clamp(e.coffee+20);e.energy=clamp(e.energy+16);e.mood=clamp(e.mood+6);spawnHit(e,'#7ef9ff');tone(640,.09,.06);}},
-{id:'bomb',name:'💣 Party bomb',color:'#ff8a65',use(e){e.hp=clamp(e.hp-18,10,100);e.mood=clamp(e.mood+20);spawnHit(e,'#ff8a65');tone(120,.2,.09);noise(200,.16,.09);}}];
+{id:'pie',name:'🥧 Pie',color:'#ffd75e',dmg:4,fun:9,use(e){e.mood=clamp(e.mood+18);e.focus=clamp(e.focus-10);spawnHit(e,'#ffd75e');tone(300,.12,.08);}},
+{id:'ball',name:'🔴 Dodgeball',color:'#ff5d6c',dmg:9,fun:14,use(e){e.hp=clamp(e.hp-9,10,100);e.mood=clamp(e.mood+8);spawnHit(e,'#ff5d6c');noise(260,.1,.08);tone(180,.1,.08);}},
+{id:'nerf',name:'🔫 Nerf',color:'#7ef9ff',dmg:6,fun:12,use(e){e.energy=clamp(e.energy-12);e.mood=clamp(e.mood+10);spawnHit(e,'#7ef9ff');tone(880,.07,.07);}},
+{id:'sword',name:'⚔️ Foam sword',color:'#b28dff',dmg:12,fun:16,use(e){e.hp=clamp(e.hp-12,10,100);e.focus=clamp(e.focus-16);e.mood=clamp(e.mood+14);spawnHit(e,'#b28dff');tone(520,.1,.07);noise(700,.08,.05);}},
+{id:'water',name:'💦 Water gun',color:'#4fc3f7',dmg:3,fun:11,use(e){e.coffee=clamp(e.coffee+20);e.energy=clamp(e.energy+16);e.mood=clamp(e.mood+6);spawnHit(e,'#7ef9ff');tone(640,.09,.06);}},
+{id:'bomb',name:'💣 Party bomb',color:'#ff8a65',dmg:18,fun:22,use(e){e.hp=clamp(e.hp-18,10,100);e.mood=clamp(e.mood+20);spawnHit(e,'#ff8a65');tone(120,.2,.09);noise(200,.16,.09);}}];
 let weapon=0;
 const hits=[];
 function spawnHit(e,c){hits.push({x:e.x+1,y:e.y,life:22,c});e.angry=t;e.bonks++;}
@@ -420,7 +480,7 @@ function stopJoy(){joyActive=false;joyX=joyY=0;joyKnob.style.transform='translat
 joyBase.addEventListener('pointerup',stopJoy);joyBase.addEventListener('pointercancel',stopJoy);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault();
 if(e.key===' '&&inFun())useWeapon();if(e.key==='e'||e.key==='E')$('action').click();});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 
 /* ---------------- audio ---------------- */
 function unlockAudio(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();noiseBuffer=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}if(AC.state==='suspended')AC.resume();}
@@ -435,9 +495,15 @@ function closeDialog(){chat=null;$('dialog').style.display='none';if(window.spee
 function updateMet(){$('met').textContent=`Team met: ${emps.filter(e=>e.met).length}/14`;}
 $('talk').onclick=()=>{
 if(!near)return;unlockAudio();chat=near;chatCount=0;chat.met=true;
+if(chat.pendingReport&&emps.indexOf(chat)>=0){
+$('who').textContent=chat.name+' · '+chat.role+' · 📣 report';
+$('say').textContent='“'+chat.pendingReport+'”';
+} else {
 $('who').textContent=chat.name+' · '+chat.role;
-$('say').textContent='“'+chat.line+'”';$('dialog').style.display='block';
-updateMet();tone(660);speak(chat.line,chat.n);};
+$('say').textContent='“'+chat.line+'”';
+}
+$('dialog').style.display='block';
+updateMet();tone(660);speak($('say').textContent.replace(/[“”"]/g,''),chat.n);};
 $('more').onclick=()=>{
 if(!chat)return;unlockAudio();
 const pair=extra[chat.n%14];const txt=pair[chatCount%2];chatCount++;
@@ -484,11 +550,471 @@ renderDashboard(true);$('dashboard').style.display='block';}},
 unlockAudio();valentina.met=true;chat={name:'Valentina',role:'Balcony host',n:5,line:'Welcome to the sky deck. Hit the bong on the table — the whole studio lights up on one big dashboard.'};
 $('who').textContent='Valentina · Balcony host';$('say').textContent='“'+chat.line+'”';$('dialog').style.display='block';tone(700);speak(chat.line,5);}}];
 let nearZone=null;
-$('swap').onclick=()=>{unlockAudio();weapon=(weapon+1)%weapons.length;refreshWeaponButtons();tone(600+weapon*90,.09,.06,'triangle');};
+$('swap').onclick=()=>{unlockAudio();weapons.length&&(weapon=(weapon+1)%weapons.length);refreshWeaponButtons();tone(600+weapon*90,.09,.06,'triangle');};
 $('action').onclick=()=>{if(nearZone&&t>zoneCD){unlockAudio();zoneCD=t+20;nearZone.run();}};
+/* ================= GAME DEVELOPMENT SYSTEM ================= */
+const DEV_MILESTONES=[
+{id:1,name:'M1 · Concept & Planning',hours:34},
+{id:2,name:'M2 · Prototype & Design',hours:60},
+{id:3,name:'M3 · Build & Test',hours:92},
+{id:4,name:'M4 · Launch',hours:110}];
+const KIND_ICON={design:'✏️',code:'💻',system:'📊',brand:'📣',plan:'🗂️',level:'🗺️',ui:'🎨',qa:'🐞'};
+const TITLES_A=['Neon','Pixel','Dragon','Lunar','Turbo','Cosmic','Crystal','Shadow','Mega','Jelly','Robot','Sunset'];
+const TITLES_B=['Hopper','Quest','Dungeon','Blaster','Racer','Kingdom','Drift','Brawler','Odyssey','Beats','Garden','Runner'];
+
+// Each task: owner (0..7 office staff), objective, dependencies, work units, deliverable, and measurable completion criteria
+const TASK_DEFS=[
+{id:'T1',owner:0,ms:1,kind:'design',title:'Game concept & vision',obj:'Write the game concept: premise, pillars, core loop, art direction and 4 characters.',deps:[],work:58,deliverable:'concept',reviewer:5,criteria:['Premise','Pillars','Core loop','Art direction','Characters']},
+{id:'T2',owner:5,ms:1,kind:'level',title:'Level design & controls spec',obj:'Design 3 levels, the control scheme and the player interaction list.',deps:['T1'],work:64,deliverable:'level',reviewer:0,criteria:['Controls','Level 1','Level 2','Level 3','Player interactions']},
+{id:'T3',owner:4,ms:1,kind:'plan',title:'Project plan & task schedule',obj:'Break the project into milestones, owners, queues and deadlines.',deps:['T1'],work:48,deliverable:'schedule',reviewer:0,criteria:['Milestones','Owners','Task queue','Deadlines']},
+{id:'T4',owner:3,ms:1,kind:'brand',title:'Title, branding & promo kit',obj:'Create the game title, tagline, logo concept and promotional assets.',deps:['T1'],work:50,deliverable:'brand',reviewer:0,criteria:['Title','Tagline','Logo concept','Promo assets']},
+{id:'T5',owner:6,ms:2,kind:'ui',title:'UI/UX spec: menus & HUD',obj:'Spec the main menu, pause menu, HUD and game-over screen with wireframes.',deps:['T1'],work:68,deliverable:'ui',reviewer:1,criteria:['Main menu','Pause menu','HUD','Game over','Wireframe']},
+{id:'T6',owner:1,ms:2,kind:'code',title:'Core engine prototype',obj:'Build the core loop: input, collision, camera and the game loop.',deps:['T2'],work:92,deliverable:'engine',reviewer:7,criteria:['gameLoop','input','collision','camera']},
+{id:'T7',owner:2,ms:2,kind:'system',title:'Progression & balance spec',obj:'Define the XP curve, enemy HP scaling and the test matrix.',deps:['T2'],work:74,deliverable:'balance',reviewer:7,criteria:['XP curve','Enemy HP','Test matrix']},
+{id:'T8',owner:0,ms:3,kind:'design',title:'Art direction & character sheet',obj:'Lock the palette, tileset list, character roster and animation list.',deps:['T1'],work:72,deliverable:'art',reviewer:5,criteria:['Palette','Tileset','Character roster','Animation list']},
+{id:'T9',owner:7,ms:3,kind:'qa',title:'QA test plan & bug log',obj:'Write test cases, log bugs by severity and define sign-off criteria.',deps:['T5','T6'],work:56,deliverable:'qa',reviewer:2,criteria:['Test cases','Bug log','P0','P1','Sign-off criteria']},
+{id:'T10',owner:1,ms:3,kind:'code',title:'Playable systems build',obj:'Implement jumping, enemy AI, scoring and save system on top of the engine.',deps:['T6','T5'],work:108,deliverable:'systems',reviewer:7,criteria:['jumpSystem','enemyAI','scoreSystem','saveSystem']},
+{id:'T11',owner:2,ms:3,kind:'system',title:'Balance pass & logic fixes',obj:'Fix all P0 bugs from the QA log and apply balance changes, then re-test.',deps:['T7','T9'],work:70,deliverable:'fixes',reviewer:7,criteria:['P0 fixes','Balance changes','Regression results']},
+{id:'T12',owner:6,ms:4,kind:'ui',title:'Final UX polish & HUD build',obj:'Resolve UX issues from QA, finalize the HUD and the menu flow.',deps:['T5','T9'],work:52,deliverable:'polish',reviewer:7,criteria:['Resolved issues','Final HUD','Menu flow']},
+{id:'T13',owner:3,ms:4,kind:'brand',title:'Launch strategy & store copy',obj:'Write the launch plan, store copy, social posts and press kit.',deps:['T4','T8'],work:52,deliverable:'launch',reviewer:4,criteria:['Launch plan','Store copy','Social posts','Press kit']},
+{id:'T14',owner:4,ms:4,kind:'plan',title:'Launch schedule & coordination',obj:'Plan launch day: hour-by-hour schedule, roles and risk list.',deps:['T3','T13'],work:42,deliverable:'launchPlan',reviewer:3,criteria:['Launch day','Roles','Risks']},
+{id:'T15',owner:7,ms:4,kind:'qa',title:'Release candidate test & sign-off',obj:'Run the release candidate tests, list open bugs and sign off the release.',deps:['T10','T11','T12','T13'],work:64,deliverable:'release',reviewer:4,criteria:['Release notes','Open bugs','Sign-off']}];
+
+// Deliverable generators: real text / code artifacts produced when a task meets its criteria
+const GEN={
+concept:p=>`GAME CONCEPT — ${p.name}
+Premise: A tiny robot gardener restores colour to a grey city, one rooftop at a time.
+Pillars: 1) One-screen puzzles  2) Honest, readable rules  3) Cosy pixel charm.
+Core loop: Explore -> collect seeds -> solve a room -> unlock the next district.
+Art direction: 16-colour palette, chunky 16px characters, warm dusk skies, neon pickups.
+Characters: PIP (player robot), BLOOM (talking flower guide), RUST (rival drone), SAGE (shopkeeper snail).
+Target session: 3-5 minutes per level, 12 levels across 4 districts.`,
+level:p=>`LEVEL DESIGN & CONTROLS — ${p.name}
+Controls: Left stick / WASD = move, A / Space = jump, B / E = interact, Start = pause.
+Level 1 "Grey Rooftop": teaches jumping and collecting seeds. 1 enemy, no hazards.
+Level 2 "Pipe Yard": introduces moving platforms and the water-gun switch.
+Level 3 "Neon Market": combines both, adds a timed gate and the first mini-boss.
+Player interactions: collect, push crates, water sprouts, bounce on springs, talk to NPCs.
+Pacing rule: every level teaches exactly one new trick, then tests it twice.`,
+schedule:p=>`PROJECT PLAN — ${p.name}
+Milestones:
+ M1 Concept & Planning (H+34) — concept, levels, plan, brand
+ M2 Prototype & Design (H+60) — UI spec, engine, balance
+ M3 Build & Test (H+92) — art, QA plan, systems build, balance fixes
+ M4 Launch (H+110) — UX polish, launch copy, schedule, release sign-off
+Owners: Maya creative, Leo code, Priya systems, Sam marketing, Nora planning, Kai levels, Zoe UI/UX, Omar QA & release.
+Task queue: 15 tasks, each with prerequisites; no task starts before its dependencies are complete.
+Deadlines: tracks at H+34 / H+60 / H+92 / H+110; overdue milestones are flagged red in the dashboard.`,
+brand:p=>`BRAND KIT — ${p.name}
+Title: ${p.name}
+Tagline: "Grow a little colour."
+Logo concept: PIP the robot holding a glowing sprout inside a rounded square; readable at 16px.
+Promo assets: key art (rooftop at dusk), 3 screenshot frames, mascot sticker sheet, 15-second teaser script.`,
+ui:p=>`UI / UX SPEC — ${p.name}
+Main menu: logo, PLAY, OPTIONS, CREDITS, small version tag bottom-right.
+Pause menu: RESUME, RESTART LEVEL, OPTIONS, QUIT — 4 buttons max, 8px spacing.
+HUD: hearts top-left, seed counter top-right, level name fade-in for 2s.
+Game over: reason line, RETRY (big) and MENU (small).
+Wireframe: 320x180 safe frame, 8px margins, focus highlight = 2px yellow border + sound cue.`,
+engine:p=>`// CORE ENGINE PROTOTYPE — ${p.name} (generated by Leo)
+const keys = {};
+export function input() { return { x: (keys.d?1:0)-(keys.a?1:0), y: (keys.s?1:0)-(keys.w?1:0), jump: !!keys.space }; }
+export function collision(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+export function moveAndCollide(ent, dx, dy, solids) {
+  ent.x += dx; for (const s of solids) if (collision(ent, s)) ent.x -= dx;
+  ent.y += dy; ent.grounded = false; for (const s of solids) if (collision(ent, s)) { ent.y -= dy; if (dy > 0) ent.grounded = true; }
+}
+export function camera(target, view, world) { return { x: Math.max(0, Math.min(world.w - view.w, target.x - view.w / 2)), y: Math.max(0, Math.min(world.h - view.h, target.y - view.h / 2)) }; }
+export function gameLoop(update, draw) { let last = performance.now(); const step = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(step); }; requestAnimationFrame(step); }
+// Verified by Omar: input, collision, camera and gameLoop all present.`,
+balance:p=>`PROGRESSION & BALANCE — ${p.name}
+XP curve: xpToNext(level) = 40 + 30 * level^1.35 (L1=40, L2=81, L3=128, L5=239)
+Enemy HP: slime 12, drone 22, mini-boss 90; scales +8% per district.
+Player DPS at level 1 = 8, so a slime dies in 1.5s and a mini-boss in ~9s.
+Seed drop rate: 55% normal, 100% from the first enemy in a room (anti-frustration).
+Test matrix: 4 districts x 3 builds x (win rate, avg clear time, deaths) — target win rate 70-85% for first-timers.
+Rule: adjust one number at a time and re-run the matrix.`,
+art:p=>`ART DIRECTION & CHARACTER SHEET — ${p.name}
+Palette: dusk violet #5b3a7a, coral #e0748a, gold #ffcf4a, teal #4f9d9a, ink #33244a, cream #fff4dc.
+Tileset: rooftop (8 tiles), pipes (6), market (10), hazard (4), background skyline (3 layers).
+Character roster: PIP (hero robot, 16x20), BLOOM (flower NPC, 14x14), RUST (rival drone, 16x16), SAGE (snail shopkeeper, 16x14).
+Animation list: idle 4f, walk 6f, jump 2f, water 4f, talk 3f. One-pixel outline, no anti-aliasing.`,
+qa:p=>`QA TEST PLAN & BUG LOG — ${p.name}
+Test cases: 18 cases covering movement, jump, collision, menus, save/load, scoring, pause.
+Bug log:
+ [P0] Player falls through the Level 2 moving platform when jumping while it reverses.
+ [P0] Save system overwrites the seed counter with 0 on quit.
+ [P1] Pause menu does not close with the B button.
+ [P1] Water gun can water sprouts through walls.
+ [P2] HUD hearts overlap the seed counter on 320px screens.
+Sign-off criteria: zero open P0, at most one open P1 with a workaround, all 18 cases pass on two devices.`,
+systems:p=>`// PLAYABLE SYSTEMS BUILD — ${p.name} (generated by Leo)
+export const jumpSystem = { gravity: 1400, jumpPower: 430, coyoteTime: 0.09, buffer: 0.1,
+  update(ent, input, dt, wantJump) { if (!ent.grounded) ent.vy += this.gravity * dt; if (wantJump && (ent.grounded || ent.coyote < this.coyoteTime)) { ent.vy = -this.jumpPower; ent.grounded = false; } ent.coyote = ent.grounded ? 0 : ent.coyote + dt; } };
+export const enemyAI = { states: ['patrol', 'chase', 'return'], sense: 90, speed: 55,
+  tick(e, player) { const d = Math.hypot(player.x - e.x, player.y - e.y); e.state = d < this.sense ? 'chase' : 'patrol'; return e.state; } };
+export const scoreSystem = { seeds: 0, combo: 0, addSeed() { this.combo = Math.min(5, this.combo + 1); this.seeds += 10 * this.combo; } };
+export const saveSystem = { key: 'neon-save-v1', save(s) { localStorage.setItem(this.key, JSON.stringify(s)); }, load() { return JSON.parse(localStorage.getItem(this.key) || 'null'); } };
+// Omar: 4 systems present; shipped to QA for the release candidate.`,
+fixes:p=>`BALANCE PASS & LOGIC FIXES — ${p.name}
+P0 fixes: moving-platform carry now applied before collision resolve (Level 2); save system writes seed counter after the quit hook, verified 5/5 runs.
+Balance changes: slime HP 12 -> 10, mini-boss contact damage 3 -> 2, seed drop from first enemy forced to 100%, Level 3 timer 45s -> 55s.
+Regression results: all 18 QA cases re-run, 18/18 pass; win rate sample 78% within the 70-85% target band.`,
+polish:p=>`FINAL UX POLISH & HUD BUILD — ${p.name}
+Resolved issues: pause menu closes on B (fixed); HUD hearts moved to a 2-row layout under 340px width; focus ring brightened to 2px gold on all buttons.
+Final HUD: hearts top-left, seeds top-right, level name fades after 2s, combo badge pops under the seed counter.
+Menu flow: Title -> Level select -> Game -> Pause -> Game over -> Retry; every screen reachable in 2 taps or fewer.`,
+launch:p=>`LAUNCH STRATEGY & STORE COPY — ${p.name}
+Launch plan: soft launch with 12 levels, 15-second teaser on day -3, launch post on day 0, patch stream on day +7.
+Store copy: "A cosy one-screen puzzle platformer about growing colour back into a grey city. Play as PIP, collect seeds, outsmart RUST and make every rooftop bloom."
+Social posts: 1) teaser GIF with the tagline 2) character reveal: PIP, BLOOM, RUST, SAGE 3) launch-day thank-you post with player stats.
+Press kit: logo pack, 3 screenshots, 90-word fact sheet, developer bio.`,
+launchPlan:p=>`LAUNCH SCHEDULE & COORDINATION — ${p.name}
+Launch day: H-2h final build lock (Leo) · H-1h store page preview (Sam) · H+0 launch post + socials (Sam) · H+1h monitoring & bug triage (Omar) · H+3h community replies (Nora) · H+24h patch decision.
+Roles: Nora coordinator, Sam comms, Omar triage, Leo hotfix, Priya balance watch.
+Risks: store review delay (mitigation: submit 48h early); launch-day bug (mitigation: hotfix branch ready); low visibility (mitigation: second social push at H+6h).`,
+release:p=>`RELEASE CANDIDATE TEST & SIGN-OFF — ${p.name}
+Release notes: 12 levels, 4 districts, 4 characters, save system, full controller + touch support.
+Open bugs: 0 P0, 1 P1 (pause menu rare double-tap, workaround: tap again), 3 P2 cosmetic.
+Sign-off: 18/18 QA cases pass on phone and desktop; QA & Release Manager Omar signs off the build.`
+};
+
+// Optional real-AI hook. Without a connected endpoint every deliverable is an offline template
+// generated by this page (labelled OFFLINE TEMPLATE). With an endpoint, real AI text replaces it.
+const AI={endpoint:''};
+try{AI.endpoint=localStorage.getItem('pixelStudioAI')||'';}catch(e){}
+async function aiGenerate(tk){
+if(!AI.endpoint)return null;
+try{
+const e=emps[tk.owner];
+const res=await fetch(AI.endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({project:PROJ.name,employee:e.name,role:e.role,task:tk.title,objective:tk.obj,criteria:tk.criteria})});
+if(!res.ok)return null;
+const j=await res.json();const text=j.text||j.output||j.content||j.deliverable;
+return typeof text==='string'&&text.trim().length>30?text.trim():null;
+}catch(err){return null;}
+}
+
+const PROJ={status:'idle',name:'',hours:0,tasks:[],deliv:{},delivKind:{},log:[],meet:[],feed:[],seed:1};
+function mkProject(seed){
+const byId={};const tasks=TASK_DEFS.map(d=>{const o={...d,genKey:d.deliverable,workDone:0,status:'locked',pct:0,note:'',meetDone:false,deliverable:null,deliverableKind:null,reviewUntil:0,critOk:null};byId[o.id]=o;return o;});
+return {status:'running',name:TITLES_A[seed%TITLES_A.length]+' '+TITLES_B[(seed>>3)%TITLES_B.length],hours:0,tasks,deliv:{},delivKind:{},log:[],meet:[],feed:[],seed};
+}
+function genTitle(seed){return TITLES_A[seed%TITLES_A.length]+' '+TITLES_B[(seed>>3)%TITLES_B.length];}
+Object.defineProperty(PROJ,'byId',{get(){const o={};for(const t of PROJ.tasks)o[t.id]=t;return o;},configurable:true});
+
+function logEvent(msg,kind){PROJ.log.unshift({h:PROJ.hours,msg,kind:kind||'info'});if(PROJ.log.length>60)PROJ.log.pop();}
+function devFeed(name,role,text){PROJ.feed.unshift({h:PROJ.hours,name,role,text});if(PROJ.feed.length>40)PROJ.feed.pop();}
+function toast(msg){const box=$('toasts');const d=document.createElement('div');d.textContent=msg;box.appendChild(d);while(box.children.length>3)box.removeChild(box.firstChild);setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d);},5200);}
+
+function startProject(){
+const seed=Math.floor(Math.random()*100000);
+const fresh=mkProject(seed);
+Object.assign(PROJ,fresh);
+emps.forEach((e,i)=>{if(i<8){e.activity='idle';e.pct=0;e.taskNow=null;e.pendingReport=null;}});
+logEvent('🚀 Started project "'+PROJ.name+'" — 15 tasks assigned to 8 team members.','start');
+devFeed('Nora','Project Manager','New project "'+PROJ.name+'" is live. Task queues are loaded; check the dashboard for milestones and deadlines.');
+toast('🚀 START NEW GAME PROJECT: '+PROJ.name);
+refreshDev(true);
+}
+function setProjectStatus(s){
+if(PROJ.status==='idle'&&s!=='idle')return;
+PROJ.status=s;
+logEvent(s==='paused'?'⏸ Project paused by the player.':s==='running'?'▶ Project resumed by the player.':s==='cancelled'?'✖ Project cancelled by the player.':'Project status: '+s,s);
+refreshDev(true);
+}
+function restartProject(){startProject();toast('🔄 Project restarted with a fresh seed');}
+function cancelProject(){if(PROJ.status==='idle'||PROJ.status==='cancelled'||PROJ.status==='done')return;PROJ.status='cancelled';emps.forEach((e,i)=>{if(i<8){e.activity='idle';e.pct=0;e.taskNow=null;}});PROJ.meet=[];logEvent('✖ Project cancelled. Work stopped; deliverables kept.','cancel');toast('✖ Project cancelled');refreshDev(true);}
+
+function inMeeting(empIdx){return PROJ.meet.find(m=>m.until>t&&(m.a===empIdx||m.b===empIdx))||null;}
+function startMeeting(tk,label,until){
+const owner=tk.owner;const others=[...new Set(tk.deps.map(d=>PROJ.byId[d]&&PROJ.byId[d].owner).filter(o=>o!==undefined&&o!==owner))];
+if(!others.length){tk.meetDone=true;return;}
+const b=others[0];
+if(inMeeting(owner)||inMeeting(b))return;
+const m={a:owner,b,label:label||('Sync: '+tk.title),until:t+(until||84)};
+PROJ.meet.push(m);
+logEvent('🤝 Meeting: '+emps[owner].name+' × '+emps[b].name+' — '+m.label,'meet');
+devFeed(emps[owner].name,emps[owner].role,'Quick sync with '+emps[b].name+' on "'+m.label+'".');
+tk.meetDone=true;
+}
+
+function taskCritCheck(tk,text){const low=(text||'').toLowerCase();return tk.criteria.filter(c=>!low.includes(c.toLowerCase()));}
+
+function finishTask(tk){
+const e=emps[tk.owner];
+const template=GEN[tk.genKey]?GEN[tk.genKey](PROJ):'Deliverable for '+tk.title;
+let text=template;let kind='template';let missing=taskCritCheck(tk,text);
+if(missing.length){ // criteria not met -> rework instead of completing
+ tk.status='working';tk.workDone=tk.work*0.86;tk.note='Criteria missing: '+missing.join(', ')+' — reworking';
+ logEvent('↺ '+e.name+' reworks "'+tk.title+'" (criteria missing: '+missing.join(', ')+')','warn');
+ return;
+}
+tk.status='done';tk.pct=100;tk.deliverable=text;tk.deliverableKind=kind;tk.critOk=true;tk.doneAt=PROJ.hours;tk.note='Criteria met: '+tk.criteria.join(' · ');
+PROJ.deliv[tk.id]=text;PROJ.delivKind[tk.id]=kind;
+const first=template.split('\n')[0].slice(0,120);
+const rep='Report: "'+tk.title+'" is complete — '+tk.criteria.length+'/'+tk.criteria.length+' criteria met. Deliverable: '+first;
+devFeed(e.name,e.role,rep);
+e.pendingReport=rep;e.met=true;updateMet();
+logEvent('✅ '+e.name+' completed "'+tk.title+'"',"done");
+toast('✅ '+e.name+': '+tk.title+' done');
+// try real AI if connected
+if(AI.endpoint){
+ aiGenerate(tk).then(aiText=>{
+  if(!aiText)return;
+  if(taskCritCheck(tk,aiText).length===0&&PROJ.deliv[tk.id]===template){
+   PROJ.deliv[tk.id]=aiText;PROJ.delivKind[tk.id]='ai';tk.deliverable=aiText;tk.deliverableKind='ai';
+   devFeed(e.name,e.role,'AI-generated deliverable is ready for "'+tk.title+'".');
+   toast('🧠 AI deliverable: '+tk.title);
+   if($('devhub').style.display==='block')refreshDev(true);
+  }else{
+   devFeed(e.name,e.role,'AI draft for "'+tk.title+'" did not meet the criteria; offline template kept.');
+  }
+ });
+}
+}
+
+function devUpdate(dt){
+if(PROJ.status!=='running')return;
+PROJ.hours+=dt;
+const byId=PROJ.byId;
+PROJ.meet=PROJ.meet.filter(m=>m.until>t);
+for(const tk of PROJ.tasks){
+ if(tk.status==='done')continue;
+ const depsOk=tk.deps.every(d=>byId[d]&&byId[d].status==='done');
+ if(!depsOk){tk.status='locked';continue;}
+ if(tk.status==='locked'){tk.status='queued';tk.note='Prerequisites complete — waiting for '+emps[tk.owner].name;}
+ if(tk.status==='queued'){
+  const busy=PROJ.tasks.some(o=>o!==tk&&o.owner===tk.owner&&['working','meeting','review'].includes(o.status));
+  if(busy||inMeeting(tk.owner))continue;
+  tk.status='working';tk.startedAt=PROJ.hours;tk.note='Working…';
+  logEvent('▶ '+emps[tk.owner].name+' started "'+tk.title+'"','work');
+  if(tk.deps.length&&!tk.meetDone)startMeeting(tk);
+  continue;
+ }
+ if(tk.status==='working'){
+  if(inMeeting(tk.owner)){tk.note='In a meeting';continue;}
+  const e=emps[tk.owner];
+  const rate=6.5*(0.65+0.35*e.focus/100)*(0.65+0.35*e.energy/100);
+  tk.workDone=Math.min(tk.work,tk.workDone+rate*dt);
+  tk.pct=Math.round(tk.workDone/tk.work*100);
+  e.energy=clamp(e.energy-0.006*dt*60,10,100);e.focus=clamp(e.focus+0.005*dt*60,0,100);
+  if(tk.workDone>=tk.work){
+   tk.status='review';tk.pct=100;tk.reviewUntil=t+42+(tk.reviewer!==undefined&&inMeeting(tk.reviewer)?60:0);
+   tk.note='Review by '+(tk.reviewer!==undefined?emps[tk.reviewer].name:'QA')+' — checking criteria';
+  }
+  continue;
+ }
+ if(tk.status==='review'){
+  if(t<tk.reviewUntil)continue;
+  const r=tk.reviewer;
+  if(r!==undefined&&inMeeting(r)){tk.reviewUntil=t+30;continue;}
+  finishTask(tk);
+ }
+}
+// project completion: only when every task has passed its completion criteria
+if(PROJ.status==='running'&&PROJ.tasks.length&&PROJ.tasks.every(o=>o.status==='done')){
+ PROJ.status='done';PROJ.meet=[];
+ logEvent('🏁 All '+PROJ.tasks.length+' tasks complete — "'+PROJ.name+'" is finished at H+'+PROJ.hours.toFixed(1)+'h.','done');
+ devFeed('Nora','Project Manager','🎉 Project complete: all '+PROJ.tasks.length+' tasks passed their criteria at H+'+PROJ.hours.toFixed(1)+'h. Every deliverable is ready to view.');
+ toast('🏁 Project complete: '+PROJ.name);
+}
+// per-employee derived display state
+for(let i=0;i<8;i++){
+ const e=emps[i];
+ const tk=PROJ.tasks.find(o=>o.owner===i&&['working','review'].includes(o.status));
+ const mt=inMeeting(i);
+ const q=PROJ.tasks.filter(o=>o.owner===i&&o.status==='queued');
+ e.taskNow=tk||null;e.pct=tk?tk.pct:0;
+ e.activity=mt?'meet':tk?(tk.status==='review'?'review':tk.kind):(q.length?'wait':'idle');
+ if(tk&&tk.workDone>tk.work*0.995)e.pendingReport=null;
+}
+// spontaneous stand-up when 2+ people are free and someone waits: creates a meeting, boosts focus
+if(t%1500===1490){
+ const free=[];for(let i=0;i<8;i++){if(!inMeeting(i)&&!PROJ.tasks.some(o=>o.owner===i&&['working','review'].includes(o.status))&&PROJ.tasks.some(o=>o.owner===i&&o.status==='queued'))free.push(i);}
+ if(free.length>=2){const tk=PROJ.tasks.find(o=>o.owner===free[0]&&o.status==='queued');
+  if(tk&&!tk.standup){tk.standup=true;startMeeting(tk,'Stand-up: unblock '+tk.title,70);emps[free[0]].focus=clamp(emps[free[0]].focus+15,0,100);emps[free[1]].focus=clamp(emps[free[1]].focus+15,0,100);}
+ }
+}
+}
+function projectOverall(){
+if(!PROJ.tasks.length)return 0;
+let w=0,d=0;for(const tk of PROJ.tasks){w+=tk.work;d+=tk.status==='done'?tk.work:tk.workDone;}
+return Math.round(d/w*100);
+}
+function milestoneState(m){
+const list=PROJ.tasks.filter(t=>t.ms===m.id);
+const done=list.filter(t=>t.status==='done').length;
+const over=done<list.length&&PROJ.hours>m.hours;
+return {list,done,total:list.length,over,ok:done===list.length};
+}
+
+/* ---------- command center rendering ---------- */
+let devActKey='';
+const DEV_STATUS_LABEL={idle:'idle',running:'RUNNING',paused:'PAUSED',cancelled:'CANCELLED',done:'COMPLETE'};
+function statusPill(){const s=PROJ.status;return `<span class="pill ${s==='running'?'run':s==='paused'?'pause':s==='cancelled'?'cancel':s==='done'?'done':''}">${DEV_STATUS_LABEL[s]||s.toUpperCase()}</span>`;}
+function refreshDev(force){
+if($('devhub').style.display!=='block'&&!force)return;
+const sc=$('devhub').scrollTop;
+// status
+const ov=projectOverall();
+const doneCount=PROJ.tasks.filter(t=>t.status==='done').length;
+$('devStatus').innerHTML=PROJ.status==='idle'
+?'<p>No active project. Press the big button below to assign tasks to your 8 team members.</p>'
+:`<p><b>${PROJ.name}</b> ${statusPill()} <span class="pill">H+${PROJ.hours.toFixed(1)}h</span> <span class="pill">${doneCount}/${PROJ.tasks.length} tasks done</span> <span class="pill">overall ${ov}%</span></p>`;
+// action buttons (rebuilt only when the project state changes, so taps are never dropped)
+const actKey=PROJ.status+'|'+(PROJ.tasks.length?'p':'n');
+if(devActKey!==actKey){
+devActKey=actKey;
+let acts='';
+if(PROJ.status==='idle')acts='<button class="big" id="bStart">🚀 START NEW GAME PROJECT</button>';
+else{
+acts='<div style="display:flex;flex-wrap:wrap;gap:4px">';
+acts+=PROJ.status==='running'?'<button id="bPause">⏸ Pause</button>':PROJ.status==='done'?'<span class="pill done" style="align-self:center">✅ All tasks complete</span>':'<button id="bResume" '+(PROJ.status==='cancelled'?'disabled':'')+'>▶ Resume</button>';
+acts+='<button id="bCancel" '+(PROJ.status==='cancelled'||PROJ.status==='done'?'disabled':'')+'>✖ Cancel</button>';
+acts+='<button id="bRestart">🔄 Restart</button>';
+acts+='<button id="bNew" class="ghost">🚀 START NEW GAME PROJECT</button></div>';
+}
+$('devActions').innerHTML=acts;
+const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
+on('bStart',startProject);on('bNew',startProject);on('bPause',()=>setProjectStatus('paused'));on('bResume',()=>setProjectStatus('running'));on('bCancel',cancelProject);on('bRestart',restartProject);
+}
+// progress dashboard
+if(PROJ.tasks.length){
+const working=PROJ.tasks.filter(t=>['working','review'].includes(t.status)).length,queued=PROJ.tasks.filter(t=>t.status==='queued').length,locked=PROJ.tasks.filter(t=>t.status==='locked').length;
+let html='<div class="card">';
+html+=`<div class="top"><b>Overall completion</b><b>${ov}%</b></div>${bar(ov,'#ffcf4a')}`;
+html+=`<small>✅ done ${doneCount} · 🔵 in progress ${working} · ⏳ queued ${queued} · 🔒 locked ${locked}</small><br>`;
+html+=`<span class="pill">Work units: ${Math.round(PROJ.tasks.reduce((s,t)=>s+(t.status==='done'?t.work:t.workDone),0))}/${PROJ.tasks.reduce((s,t)=>s+t.work,0)}</span>`;
+html+=`<span class="pill">Clock H+${PROJ.hours.toFixed(1)}h</span><span class="pill">Status ${DEV_STATUS_LABEL[PROJ.status]}</span></div>`;
+let rows='<table style="width:100%;border-collapse:collapse;font-size:11px">';
+for(const tk of PROJ.tasks){const st=tk.status;const col=st==='done'?'#7bd88f':st==='review'?'#ff77d4':st==='working'?'#4fc3f7':'#b99a70';
+rows+=`<tr><td style="padding:2px 3px;white-space:nowrap">${tk.id}</td><td style="padding:2px 3px">${emps[tk.owner].name}</td><td style="padding:2px 3px;width:55%">${tk.title}<div class="bar" style="margin:2px 0"><i style="width:${tk.pct}%;background:${col}"></i></div></td><td style="padding:2px 3px;text-align:right">${tk.pct}%</td></tr>`;}
+rows+='</table>';
+html+='<details style="margin-top:6px"><summary style="font-weight:bold;cursor:pointer">Task progress table</summary>'+rows+'</details>';
+$('devProgress').innerHTML=html;
+// milestones
+let ms='';
+for(const m of DEV_MILESTONES){
+ const s=milestoneState(m);
+ const left=(m.hours-PROJ.hours).toFixed(1);
+ const dline=s.ok?'· met':s.over?'· OVERDUE':'· '+left+'h left';
+ const marks=s.list.map(t=>t.id+' '+(t.status==='done'?'✅':t.status==='working'?'🔵':t.status==='review'?'🟣':'🔒')).join(' ');
+ const pct=Math.round(s.done/s.total*100);
+ const col=s.ok?'#7bd88f':s.over?'#ff6b81':'#ffcf4a';
+ ms+='<div class="ms '+(s.ok?'ok':s.over?'over':'')+'"><b>'+(s.ok?'✅':s.over?'⏰':'▫️')+' '+m.name+'</b> <small>· deadline H+'+m.hours+'h '+dline+'</small><div class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></div><small>'+s.done+'/'+s.total+' tasks: '+marks+'</small></div>';
+}
+$('devMilestones').innerHTML=ms;
+// team cards
+let team='';
+for(let i=0;i<8;i++){
+ const e=emps[i];const q=PROJ.tasks.filter(t=>t.owner===i);
+ const cur=q.find(t=>['working','review','queued'].includes(t.status))||q.find(t=>t.status!=='done')||null;
+ const active=q.find(t=>['working','review'].includes(t.status));
+ const doneQ=q.filter(t=>t.status==='done'),outQ=q.filter(t=>t.status!=='done');
+ const mt=inMeeting(i);
+ let h=`<div class="card"><div class="top"><b>${e.name}</b><span class="pill">${e.role}</span></div>`;
+ if(mt){h+=`<div style="font-weight:bold;color:#7a4fb0">🤝 In meeting: ${mt.label} with ${emps[mt.a===i?mt.b:mt.a].name}</div>`;}
+ if(active){
+  const t=active;const st=t.status==='review'?'review by '+(t.reviewer!==undefined?emps[t.reviewer].name:'QA'):t.kind;
+  h+=`<div><b>Current task:</b> ${t.title} <small>(${t.id} · ${KIND_ICON[t.kind]||''} ${st})</small></div>`;
+  h+=`<div class="bar"><i style="width:${t.pct}%;background:${t.status==='review'?'#ff77d4':'#4fc3f7'}"></i></div><small><b>${t.pct}%</b> · work ${t.workDone.toFixed(1)}/${t.work} · ${t.note}</small>`;
+  h+=`<div style="font-size:11px;margin-top:3px"><i>Objective:</i> ${t.obj}</div>`;
+  h+=`<div style="font-size:11px"><i>Dependencies:</i> ${t.deps.length?t.deps.map(d=>d+(PROJ.byId[d].status==='done'?' ✅':' ⏳')).join(', '):'none'}</div>`;
+  h+=`<div style="font-size:11px"><i>Completion criteria:</i> ${t.criteria.join(' · ')}</div>`;
+ } else if(cur){
+  h+=`<div><b>Next task:</b> ${cur.title} <small>(${cur.id} · ${cur.status}${cur.note?' · '+cur.note:''})</small></div>`;
+  h+=`<div style="font-size:11px"><i>Dependencies:</i> ${cur.deps.map(d=>d+(PROJ.byId[d].status==='done'?' ✅':' ⏳')).join(', ')}</div>`;
+ } else h+='<div><small>No task assigned.</small></div>';
+ h+='<div style="font-size:11px;margin-top:4px"><b>Completed ('+doneQ.length+'):</b> '+(doneQ.length?doneQ.map(t=>t.id+' ✅ '+t.title).join(' · '):'—')+'</div>';
+ h+=`<div style="font-size:11px"><b>Outstanding (${outQ.length}):</b> ${outQ.length?outQ.map(t=>t.id+' · '+t.title).join(' · '):'—'}</div>`;
+ // task queue with view buttons
+ for(const t of q){
+  h+=`<div class="task ${t.status}"><div class="t"><span>${t.status==='done'?'✅':t.status==='working'?'🔵':t.status==='review'?'🟣':t.status==='queued'?'⏳':'🔒'} ${t.id} · ${KIND_ICON[t.kind]||''} ${t.title}</span><b>${t.pct}%</b></div><small>${t.obj}</small><div class="bar"><i style="width:${t.pct}%;background:${t.status==='done'?'#4caf6a':t.status==='review'?'#ff77d4':t.status==='working'?'#4fc3f7':'#b99a70'}"></i></div>`;
+  if(t.status==='done')h+=`<button class="ghost view" data-id="${t.id}" style="min-height:30px;padding:5px 8px;font-size:11px">📄 View deliverable</button>`;
+  h+=`</div>`;
+ }
+ h+='</div>';team+=h;
+}
+$('devTeam').innerHTML=team;
+// meetings + feed
+$('devMeetings').innerHTML=PROJ.log.filter(l=>l.kind==='meet').slice(0,14).map(l=>`<div class="feeditem">H+${l.h.toFixed(1)}h · ${l.msg}</div>`).join('')||'<div class="feeditem">No meetings yet.</div>';
+$('devFeed').innerHTML=PROJ.feed.slice(0,16).map(f=>`<div class="feeditem"><b>${f.name}</b> <small>(${f.role}) H+${f.h.toFixed(1)}h</small><br>${f.text}</div>`).join('')||'<div class="feeditem">No reports yet.</div>';
+$('devAI').innerHTML=AI.endpoint?`<b>Connected endpoint:</b> ${AI.endpoint}<br>Completed tasks request an AI draft; when it meets the criteria the deliverable is labelled 🧠 AI-GENERATED. Otherwise the offline template is kept. <button class="ghost" id="bAIClear" style="min-height:30px;padding:5px 8px;font-size:11px">Disconnect</button>`
+:'<b>Not connected.</b> Deliveries are real generated texts/code produced offline by this page (labelled 📄 OFFLINE TEMPLATE — simulated office work). To use real AI output, enter a POST endpoint (your own proxy) that returns {text}. <div style="display:flex;gap:4px;margin-top:4px"><input id="aiUrl" placeholder="https://your-proxy.example/generate" style="flex:1;min-width:0;font:12px monospace;padding:7px;border:2px solid #33244a;border-radius:5px"><button class="ghost" id="bAISave" style="min-height:34px;padding:6px 9px">Connect</button></div>';
+const bAS=$('bAISave');if(bAS)bAS.onclick=()=>{const v=$('aiUrl').value.trim();if(v){AI.endpoint=v;try{localStorage.setItem('pixelStudioAI',v);}catch(e){}refreshDev(true);}};
+const bAC=$('bAIClear');if(bAC)bAC.onclick=()=>{AI.endpoint='';try{localStorage.removeItem('pixelStudioAI');}catch(e){}refreshDev(true);};
+$('devhub').scrollTop=sc;
+$('devhub').querySelectorAll('.feeditem').forEach((el,i)=>el.style.borderBottom=i<el.parentNode.children.length-1?'1px dashed #b99a70':'none');
+}
+else $('devProgress').innerHTML='<p style="font-size:12px">Start a project to see live progress.</p>',$('devMilestones').innerHTML='',$('devTeam').innerHTML='',$('devMeetings').innerHTML='',$('devFeed').innerHTML='',$('devAI').innerHTML='';
+}
+
+$('devTeam').addEventListener('click',e=>{const b=e.target.closest?e.target.closest('button.view'):null;if(b)openDeliverable(b.dataset.id);});
+function openDeliverable(id){
+const tk=PROJ.byId[id];if(!tk||!tk.deliverable)return;
+const kind=PROJ.delivKind[id];
+$('dlgTitle').textContent='📄 '+tk.title;
+$('dlgMeta').innerHTML=`<b>${tk.id}</b> · owner ${emps[tk.owner].name} (${emps[tk.owner].role}) · completed H+${(tk.doneAt||0).toFixed(1)}h · criteria ${tk.criteria.length}/${tk.criteria.length} met<br><span class="pill ${kind==='ai'?'done':''}">${kind==='ai'?'🧠 AI-GENERATED':'📄 OFFLINE TEMPLATE · generated by this page (simulated work product)'}</span>`;
+$('dlgBody').textContent=PROJ.deliv[id];
+$('dlg').style.display='block';tone(660);
+}
+$('closeDlg').onclick=()=>{$('dlg').style.display='none';};
+$('devButton').onclick=()=>{unlockAudio();$('devhub').style.display='block';refreshDev(true);tone(520);};
+$('closeDev').onclick=()=>{$('devhub').style.display='none';};
+$('hudchip').onclick=()=>{$('devhub').style.display='block';refreshDev(true);};
+setInterval(()=>{if($('devhub').style.display==='block')refreshDev(false);},350);
+
+// desk overlays: progress bar, activity icon and animation for each office employee
+function drawWorkOverlays(){
+for(let i=0;i<8;i++){
+ const e=emps[i];if(e.away)continue;
+ const[a,b]=iso(e.x+1,e.y-.25,66);
+ const act=e.activity;
+ const tk=e.taskNow;
+ if(PROJ.status==='idle'||(!tk&&act!=='meet'&&act!=='wait'))continue;
+ // activity icon with bounce
+ const bob=Math.round(Math.sin(t/12+i)*2);
+ if(act==='meet'){
+  R(a-24,b-10+bob,48,12,OUT);R(a-23,b-9+bob,46,10,'#fff4dc');
+  R(a-19,b-6+bob,4,4,'#33244a');
+  for(let k=0;k<3;k++){const yy=b-6+bob-((t/6+k*4)%10);R(a-8+k*12,yy,4,4,'#ff77d4');}
+ } else {
+  const icon=KIND_ICON[tk?tk.kind:'plan']||'💼';
+  R(a-10,b-8+bob,20,11,OUT);R(a-9,b-7+bob,18,9,'#fff4dc');
+  ctx.font='bold 9px monospace';ctx.fillStyle='#33244a';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(act==='review'?'✔':icon,a,b-2+bob);
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  // animated activity marks next to the head
+  const hx=a+16,hy=b+2;
+  if(act==='code'||act==='system'||act==='review'){
+   for(let k=0;k<4;k++){const yy=hy+((t*1.6+k*14+i*9)%46);const wv=[6,10,4,8][(k+i)%4];R(hx,yy,wv,2,['#7ef9ff','#7bd88f','#ffd75e','#ff77d4'][(k+i)%4]);}
+  } else if(act==='design'||act==='ui'||act==='art'||act==='level'||act==='brand'){
+   for(let k=0;k<4;k++){const ang=t/14+k*1.6;disc(hx+Math.cos(ang)*9,hy+Math.sin(ang)*6,2,['#ff77d4','#ffd75e','#7ef9ff','#7bd88f'][k]);}
+  } else if(act==='qa'){
+   for(let k=0;k<3;k++){const yy=hy+((t*1.2+k*15)%40);R(hx-2,yy,6,4,'#ff6b81');R(hx,yy-2,2,3,'#33244a');if(k===0)R(hx+9,yy,5,3,'#7bd88f');}
+  } else if(act==='plan'){
+   for(let k=0;k<3;k++){R(hx,hy+k*9,8,6,OUT);R(hx+1,hy+1+k*9,6,4,(Math.floor(t/14)+k)%2?'#7bd88f':'#d9c9a8');}
+  } else if(act==='wait'){
+   for(let k=0;k<3;k++){const yy=hy-((t/8+k*5)%14);R(hx+k*4,yy,2,2,'#b99a70');}
+  }
+ }
+ // progress bar + percentage when working on a task
+ if(tk){
+  const w=44;
+  R(a-w/2-1,b+14,w+2,8,OUT);
+  R(a-w/2,b+15,w,6,'#fff4dc');
+  const col=tk.status==='review'?'#ff77d4':tk.status==='done'?'#4caf6a':tk.kind==='qa'?'#ff6b81':tk.kind==='design'||tk.kind==='art'||tk.kind==='ui'?'#ffd75e':tk.kind==='brand'?'#ff8a65':tk.kind==='plan'?'#b28dff':'#7bd88f';
+  R(a-w/2,b+15,Math.max(1,w*tk.pct/100),6,col);
+  ctx.font='bold 8px monospace';ctx.fillStyle='#fff4dc';ctx.textAlign='center';
+  ctx.fillText(tk.id+' '+tk.pct+'%',a,b+31);
+  ctx.textAlign='left';
+ }
+}
+}
 
 /* ---------------- update ---------------- */
 function update(dt){
+devUpdate(dt);
 // move
 let ix=joyX,iy=joyY;
 if(keys['arrowleft']||keys['a'])ix-=1;
@@ -531,6 +1057,28 @@ if(showSwap&&!chat)drawWeaponButtons();else $('weapons').style.display='none';
 if(!chat){
 if(near)$('hint').textContent=t<talkCD&&inFun()?'SWING AGAIN IN A SEC':'TALK TO '+near.name.toUpperCase()+(inFun()?' · USE A WEAPON!':'');
 else $('hint').textContent=nearZone?nearZone.label.toUpperCase():'JOYSTICK TO WALK';
+}
+// dev HUD chip
+if(PROJ.status==='idle'){$('hudchip').style.display='none';}
+else{
+const ov=projectOverall();
+$('hudchip').style.display='block';
+$('hudTxt').textContent=PROJ.status==='running'?'DEV · '+PROJ.name+' · '+ov+'%':PROJ.status==='paused'?'DEV ⏸ PAUSED · '+ov+'%':PROJ.status==='done'?'DEV ✅ COMPLETE · '+PROJ.name+' · 100%':'DEV ✖ CANCELLED · '+ov+'%';
+$('hudbar').firstElementChild.style.width=ov+'%';
+}
+}
+
+/* meeting waves drawn between participants */
+function drawWaves(){
+for(const m of PROJ.meet){
+if(m.until<=t)continue;
+const e1=emps[m.a],e2=emps[m.b];
+const p1=iso(e1.x+1,e1.y-.25,52),p2=iso(e2.x+1,e2.y-.25,52);
+ctx.strokeStyle='#ffcf4a';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.lineDashOffset=-t/3;
+ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.quadraticCurveTo((p1[0]+p2[0])/2,(p1[1]+p2[1])/2-24,p2[0],p2[1]);ctx.stroke();
+ctx.setLineDash([]);
+const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2-26;
+ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle='#33244a';ctx.fillText('MEETING',mx+1,my+1);ctx.fillStyle='#fff4dc';ctx.fillText('MEETING',mx,my);ctx.textAlign='left';
 }
 }
 
@@ -585,6 +1133,8 @@ drawWeapon(true);
 }});
 list.sort((a,b)=>a.k-b.k);
 for(const o of list)o.draw();
+drawWaves();
+drawWorkOverlays();
 drawHits();
 ctx.restore();
 }
