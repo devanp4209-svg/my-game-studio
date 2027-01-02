@@ -726,16 +726,6 @@ async function aiGenerate(tk){
     return {text:null,error:err.message||'Connection failed.'};
   }
 }
-if(!AI.endpoint)return null;
-try{
-const e=emps[tk.owner];
-const res=await fetch(AI.endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({project:PROJ.name,employee:e.name,role:e.role,task:tk.title,objective:tk.obj,criteria:tk.criteria})});
-if(!res.ok)return null;
-const j=await res.json();const text=j.text||j.output||j.content||j.deliverable;
-return typeof text==='string'&&text.trim().length>30?text.trim():null;
-}catch(err){return null;}
-}
-
 const PROJ={status:'idle',name:'',hours:0,tasks:[],deliv:{},delivKind:{},log:[],meet:[],feed:[],seed:1};
 function mkProject(seed){
 const byId={};const tasks=TASK_DEFS.map(d=>{const o={...d,genKey:d.deliverable,workDone:0,status:'locked',pct:0,note:'',meetDone:false,deliverable:null,deliverableKind:null,reviewUntil:0,critOk:null};byId[o.id]=o;return o;});
@@ -822,37 +812,6 @@ async function finishTask(tk){
  if($('devhub').style.display==='block')refreshDev(true);
 }
 const e=emps[tk.owner];
-const template=GEN[tk.genKey]?GEN[tk.genKey](PROJ):'Deliverable for '+tk.title;
-let text=template;let kind='template';let missing=taskCritCheck(tk,text);
-if(missing.length){ // criteria not met -> rework instead of completing
- tk.status='working';tk.workDone=tk.work*0.86;tk.note='Criteria missing: '+missing.join(', ')+' — reworking';
- logEvent('↺ '+e.name+' reworks "'+tk.title+'" (criteria missing: '+missing.join(', ')+')','warn');
- return;
-}
-tk.status='done';tk.pct=100;tk.deliverable=text;tk.deliverableKind=kind;tk.critOk=true;tk.doneAt=PROJ.hours;tk.note='Criteria met: '+tk.criteria.join(' · ');
-PROJ.deliv[tk.id]=text;PROJ.delivKind[tk.id]=kind;
-const first=template.split('\n')[0].slice(0,120);
-const rep='Report: "'+tk.title+'" is complete — '+tk.criteria.length+'/'+tk.criteria.length+' criteria met. Deliverable: '+first;
-devFeed(e.name,e.role,rep);
-e.pendingReport=rep;e.met=true;updateMet();
-logEvent('✅ '+e.name+' completed "'+tk.title+'"',"done");
-toast('✅ '+e.name+': '+tk.title+' done');
-// try real AI if connected
-if(AI.endpoint){
- aiGenerate(tk).then(aiText=>{
-  if(!aiText)return;
-  if(taskCritCheck(tk,aiText).length===0&&PROJ.deliv[tk.id]===template){
-   PROJ.deliv[tk.id]=aiText;PROJ.delivKind[tk.id]='ai';tk.deliverable=aiText;tk.deliverableKind='ai';
-   devFeed(e.name,e.role,'AI-generated deliverable is ready for "'+tk.title+'".');
-   toast('🧠 AI deliverable: '+tk.title);
-   if($('devhub').style.display==='block')refreshDev(true);
-  }else{
-   devFeed(e.name,e.role,'AI draft for "'+tk.title+'" did not meet the criteria; offline template kept.');
-  }
- });
-}
-}
-
 function devUpdate(dt){
 if(PROJ.status!=='running')return;
 PROJ.hours+=dt;
