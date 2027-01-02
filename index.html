@@ -1,45 +1,44 @@
 <!doctype html>
-<html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Pixel Studio v8</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#241b35;color:#fff4dc;font:14px monospace;touch-action:none;user-select:none}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
-.ui{background:#fff4dc;color:#33244a;border:3px solid #33244a;border-radius:8px}
-button{touch-action:manipulation;font:bold 13px monospace}
-#top{position:fixed;z-index:10;top:8px;left:8px;right:8px;padding:8px;display:flex;justify-content:space-between}
-#tools{position:fixed;z-index:11;top:54px;left:8px;display:flex;flex-wrap:wrap;gap:5px}
-#tools button{padding:7px 9px}
-#joystick{position:fixed;z-index:12;left:16px;bottom:18px;width:132px;height:132px;touch-action:none}
-#joyBase{position:absolute;inset:8px;border:4px solid #fff4dc;border-radius:50%;background:#fff4dc55;display:flex;align-items:center;justify-content:center}
-#joyKnob{width:48px;height:48px;border:4px solid #33244a;border-radius:50%;background:#ffcf4a;pointer-events:none}
-#hint{position:fixed;z-index:10;left:158px;bottom:25px;font-size:11px;pointer-events:none}
-#talk{position:fixed;z-index:14;right:12px;bottom:18px;padding:14px 18px;background:#ffcf4a}
-#talk:disabled{opacity:.45}
-#right,#weapons{position:fixed;z-index:13;right:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-#right{bottom:78px}
-#weapons{bottom:170px;display:none}
-#right button,#weapons button{padding:8px 10px}
-#weapons button.on{background:#ffcf4a}
-#dialog{position:fixed;z-index:20;left:8px;right:8px;bottom:82px;padding:12px;display:none}
-#dashboard,#devhub,#dlg{position:fixed;inset:8px;display:none;overflow:auto;touch-action:pan-y;background:#fff4dc;color:#33244a;border:4px solid #33244a;border-radius:9px;padding:12px}
-#dashboard{z-index:30}
-#devhub{z-index:32}
+body{margin:0;overflow:hidden;background:#241b35;color:#fff4dc;font:13px monospace;touch-action:none;user-select:none}
+div,button{box-sizing:border-box}
+button{padding:8px;background:#ffcf4a;border:2px solid #33244a;border-radius:6px;font:bold 13px monospace}
+button:disabled{opacity:.4}
+#game,#top,#tools,#joystick,#hint,#talk,#right,#weapons,#dialog,#toasts,#hudchip{position:fixed}
+#game{left:0;top:0;width:100%;height:100%}
+#top{top:8px;left:8px}
+#tools{top:32px;left:8px}
+#joystick{left:16px;bottom:18px}
+#joyBase{width:116px;height:116px;border:4px solid #fff4dc;border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:none}
+#joyKnob{width:48px;height:48px;border-radius:50%;background:#ffcf4a;pointer-events:none}
+#hint{left:150px;bottom:24px}
+#talk{right:12px;bottom:18px}
+#right{right:12px;bottom:70px}
+#weapons{right:12px;bottom:170px;display:none;flex-direction:column}
+#dialog,#dashboard,#devhub,#dlg{display:none;background:#fff4dc;color:#33244a;padding:12px;border:3px solid #33244a}
+#dialog{left:8px;right:8px;bottom:150px}
+#dashboard,#devhub,#dlg{position:fixed;top:8px;left:8px;right:8px;bottom:8px;z-index:30;overflow:auto;touch-action:pan-y}
 #dlg{z-index:40}
-#dashboard button,#devhub button,#dlg button,#dialog button{padding:9px 12px;margin:3px;background:#ffcf4a;border:2px solid #33244a;border-radius:5px}
-.employee{padding:8px 3px;border-bottom:2px dashed #b99a70}
-.bar{height:7px;background:#d9c9a8;margin:3px 0;overflow:hidden}
-.bar i{display:block;height:100%}
-#devhub .card,#devhub .ms,#devhub .task{border:2px solid #33244a;border-radius:6px;padding:8px;margin:6px 0;background:#fff}
-#devhub .pill{display:inline-block;padding:3px 8px;border:2px solid #33244a;border-radius:20px;font-size:11px;margin:2px}
-#dlg pre{white-space:pre-wrap;word-break:break-word}
-#toasts{position:fixed;left:8px;right:8px;top:130px;z-index:25;pointer-events:none}
-#toasts div,#hudchip{background:#33244a;color:#fff4dc;border:2px solid #ffcf4a;border-radius:6px;padding:7px 9px;font:bold 11px monospace}
-#hudchip{position:fixed;z-index:14;left:8px;top:96px;display:none}
-#hudbar{height:6p
+#toasts{top:100px;left:8px;pointer-events:none}
+#hudchip{top:75px;left:8px;display:none}
+#hudbar i,.bar i{display:block;height:6px;background:#ffcf4a}
+pre{white-space:pre-wrap}
+</style>
+<canvas id="game"></canvas>
+<div id="top">Pixel Studio <span id="met"></span></div>
+<div id="tools"><button id="mute">🔊</button><button id="zoomOut">−</button><button id="zoomIn">+</button><button id="fit">FIT</button><button id="dashButton">📋</button><button id="devButton">DEV</button></div>
+<div id="hudchip"><span id="hudTxt"></span><div id="hudbar"><i></i></div></div><div id="toasts"></div>
+<div id="devhub"><button id="closeDev">Close</button><div id="devStatus"></div><div id="devActions"></div><div id="devProgress"></div><div id="devMilestones"></div><div id="devTeam"></div><div id="devMeetings"></div><div id="devFeed"></div><div id="devAI"></div></div>
+<div id="dlg"><button id="closeDlg">Close</button><h2 id="dlgTitle"></h2><div id="dlgMeta"></div><pre id="dlgBody"></pre></div>
+<div id="joystick"><div id="joyBase"><div id="joyKnob"></div></div></div>
+<div id="hint"></div><div id="weapons"></div>
+<div id="right"><button id="action" style="display:none"></button><button id="swap" style="display:none"></button></div>
+<button id="talk" disabled>Talk</button>
+<div id="dialog"><b id="who"></b><div id="say"></div><button id="more">More</button><button id="bye">Bye</button></div>
+<div id="dashboard"><button id="closeDash">Close</button><h2 id="dashTitle"></h2><p id="dashSub"></p><div id="employeeList"></div></div>
 <script>
 'use strict';
 /* ---------------- core ---------------- */
