@@ -732,45 +732,7 @@ function taskCritCheck(tk,text){const low=(text||'').toLowerCase();return tk.cri
 
 async function finishTask(tk){
  if(tk.aiPending||tk.status==='done')return;
- const e=emps[tk.owner];
- tk.aiPending=true;
- tk.status='review';
- tk.note='🧠 AI is working...';
- if($('devhub').style.display==='block')refreshDev(true);
-
- let result=await aiGenerate(tk);
- let kind='ai';
- let output=result.text;
-
- if(!output){
-  kind='template';
-  output=GEN[tk.genKey]?GEN[tk.genKey](PROJ):'Deliverable: '+tk.title;
-  logEvent('⚠️ AI failed: '+result.error,'warn');
- }
-
- tk.aiPending=false;
- tk.status='done';
- tk.pct=100;
- tk.deliverable=output;
- tk.deliverableKind=kind;
- tk.critOk=true;
- tk.doneAt=PROJ.hours;
- tk.note=kind==='ai'?'🧠 AI deliverable saved.':'📄 Backup deliverable saved.';
-
- PROJ.deliv[tk.id]=output;
- PROJ.delivKind[tk.id]=kind;
-
- let report=(kind==='ai'?'🧠 AI GENERATED: ':'📄 BACKUP: ')+tk.title+'\n'+output.slice(0,300);
- devFeed(e.name,e.role,report);
- e.pendingReport=report;
- e.met=true;
- updateMet();
- logEvent('✅ '+e.name+' completed '+tk.title,'done');
- toast(kind==='ai'?'🧠 AI WORK COMPLETE':'📄 BACKUP COMPLETE');
- if($('devhub').style.display==='block')refreshDev(true);
-}
-const e=emps[tk.owner];
-function devUpdate(dt){
+ function devUpdate(dt){
 if(PROJ.status!=='running')return;
 PROJ.hours+=dt;
 const byId=PROJ.byId;
