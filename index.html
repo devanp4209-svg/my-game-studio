@@ -853,6 +853,7 @@ let devActKey='';
 const DEV_STATUS_LABEL={idle:'idle',running:'RUNNING',paused:'PAUSED',cancelled:'CANCELLED',done:'COMPLETE'};
 function statusPill(){const s=PROJ.status;return `<span class="pill ${s==='running'?'run':s==='paused'?'pause':s==='cancelled'?'cancel':s==='done'?'done':''}">${DEV_STATUS_LABEL[s]||s.toUpperCase()}</span>`;}
 function refreshDev(force){
+if(document.activeElement && document.activeElement.id==='aiUrl')return;
 if($('devhub').style.display!=='block'&&!force)return;
 const sc=$('devhub').scrollTop;
 // status
