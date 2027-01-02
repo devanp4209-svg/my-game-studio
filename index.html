@@ -1,120 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pixel Studio v8</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#241b35;color:#fff4dc;font:14px monospace;touch-action:none;user-select:none}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;image-rendering:pixelated}
-.ui{background:#fff4dc;color:#33244a;border:3px solid #33244a;border-radius:8px;box-shadow:0 3px 0 #120c1f;font:bold 13px monospace}
-button{touch-action:manipulation;cursor:pointer;font:bold 13px monospace}
-#top{position:fixed;z-index:10;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;padding:8px;display:flex;justify-content:space-between;gap:8px}
-#tools{position:fixed;z-index:11;top:calc(54px + env(safe-area-inset-top));left:8px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 16px)}
-#tools button{padding:7px 9px}
-#joystick{position:fixed;z-index:12;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:132px;height:132px;touch-action:none}
-#joyBase{position:absolute;inset:8px;width:116px;height:116px;border:4px solid #fff4dc;border-radius:50%;background:#fff4dc55;box-shadow:0 4px 0 #33244a;display:flex;align-items:center;justify-content:center}
-#joyKnob{width:48px;height:48px;border:4px solid #33244a;border-radius:50%;background:#ffcf4a;box-shadow:0 3px 0 #120c1f;pointer-events:none}
-#hint{position:fixed;z-index:10;left:158px;bottom:calc(25px + env(safe-area-inset-bottom));font-size:11px;text-shadow:1px 1px #000;pointer-events:none}
-#talk{position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));padding:14px 18px;background:#ffcf4a;font-size:15px;z-index:14}
-#talk:disabled{opacity:.45}
-#right{position:fixed;z-index:13;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px;align-items:flex-end}
-#right button{padding:9px 11px}
-#weapons{position:fixed;z-index:13;right:12px;bottom:calc(124px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:6px;align-items:flex-end}
-#weapons button{padding:7px 10px;background:#fff4dc}
-#weapons button.on{background:#ffcf4a}
-#dialog{position:fixed;left:8px;right:8px;bottom:calc(82px + env(safe-area-inset-bottom));padding:12px;display:none;z-index:20}
-#dialog button{padding:8px 10px;margin:8px 6px 0 0;border:2px solid #33244a;border-radius:5px;background:#8fe0c0;color:#33244a;font-weight:bold}
-#dashboard{position:fixed;inset:8px;z-index:30;display:none;overflow:auto;touch-action:pan-y;background:#fff4dc;color:#33244a;border:4px solid #33244a;border-radius:9px;padding:12px}
-#dashboard button{padding:8px 12px;background:#ffcf4a;border:2px solid #33244a;border-radius:5px;font-weight:bold}
-.employee{padding:8px 3px;border-bottom:2px dashed #b99a70}
-.employee button{padding:4px 8px;margin-top:4px}
-.bar{height:7px;background:#d9c9a8;border-radius:4px;overflow:hidden;margin:3px 0}
-.bar i{display:block;height:100%}
-/* ---- Game Dev Command Center ---- */
-#devhub{position:fixed;inset:8px;z-index:32;display:none;overflow:auto;touch-action:pan-y;background:#fff4dc;color:#33244a;border:4px solid #33244a;border-radius:9px;padding:12px;box-shadow:0 5px 0 #120c1f}
-#devhub h2{margin:8px 0 4px;font-size:17px}
-#devhub h3{margin:14px 0 6px;font-size:14px;border-bottom:2px dashed #b99a70;padding-bottom:4px}
-#devhub button{padding:9px 12px;background:#ffcf4a;border:2px solid #33244a;border-radius:5px;font-weight:bold;margin:3px 4px 3px 0;min-height:38px}
-#devhub button.ghost{background:#fff4dc}
-#devhub button.big{display:block;width:100%;padding:14px;font-size:15px;background:#ff77d4;color:#fff;text-shadow:1px 1px #33244a;margin:8px 0}
-#devhub button:disabled{opacity:.45}
-#devhub .pill{display:inline-block;padding:3px 8px;border:2px solid #33244a;border-radius:20px;font-size:11px;font-weight:bold;margin:2px 4px 2px 0;background:#e8dcff}
-#devhub .pill.run{background:#8fe0c0}#devhub .pill.pause{background:#ffd75e}#devhub .pill.done{background:#7bd88f}#devhub .pill.cancel{background:#ff9a9a}
-#devhub .card{border:3px solid #33244a;border-radius:6px;padding:8px;margin:7px 0;background:#fffaf0}
-#devhub .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-#devhub .card small{font-size:11px}
-#devhub .task{border-left:5px solid #b99a70;padding:5px 8px;margin:5px 0;background:#fff}
-#devhub .task.working{border-left-color:#4fc3f7}
-#devhub .task.review{border-left-color:#ff77d4}
-#devhub .task.done{border-left-color:#7bd88f}
-#devhub .task.locked{opacity:.6}
-#devhub .task .t{display:flex;justify-content:space-between;gap:6px}
-#devhub .ms{padding:6px 8px;border:2px solid #33244a;border-radius:5px;margin:4px 0;background:#fff}
-#devhub .ms.over{background:#ffe0e0}
-#devhub .ms.ok{background:#e2f7d6}
-#devhub .feed{font-size:11px;padding:4px 6px;border-bottom:1px dashed #b99a70;background:#fff}
-#devhub pre{white-space:pre-wrap;word-break:break-word;font:12px monospace;background:#241b35;color:#fff4dc;padding:10px;border-radius:6px;max-height:46vh;overflow:auto}
-#dlg{position:fixed;inset:10px;z-index:40;display:none;overflow:auto;touch-action:pan-y;background:#fff4dc;color:#33244a;border:4px solid #33244a;border-radius:9px;padding:12px}
-#dlg button{padding:9px 12px;background:#ffcf4a;border:2px solid #33244a;border-radius:5px;font-weight:bold}
-#toasts{position:fixed;left:8px;right:8px;top:calc(100px + env(safe-area-inset-top));z-index:25;display:flex;flex-direction:column;gap:5px;pointer-events:none}
-#toasts div{background:#33244a;color:#fff4dc;border:2px solid #ffcf4a;border-radius:6px;padding:7px 9px;font:bold 11px monospace;box-shadow:0 3px 0 #120c1f}
-#hudchip{position:fixed;z-index:14;left:8px;top:calc(96px + env(safe-area-inset-top));display:none;padding:7px 9px;background:#33244a;color:#fff4dc;border:2px solid #ffcf4a;border-radius:8px;font:bold 11px monospace;box-shadow:0 3px 0 #120c1f}
-#hudchip b{color:#7bd88f}
-#hudbar{height:6px;background:#fff4dc33;border-radius:3px;margin-top:4px;overflow:hidden;width:120px;max-width:34vw}
-#hudbar i{display:block;height:100%;background:#ffcf4a}
-</style>
-</head>
-<body>
-<canvas id="game"></canvas>
-<div id="top" class="ui"><span>🎮 Pixel Studio v8</span><span id="met">Team met: 0/14</span></div>
-<div id="tools">
-<button class="ui" id="mute">🔊</button>
-<button class="ui" id="zoomOut">−</button>
-<button class="ui" id="zoomIn">+</button>
-<button class="ui" id="fit">FIT</button>
-<button class="ui" id="dashButton">📋</button>
-<button class="ui" id="devButton">🛠 DEV</button>
-</div>
-<div id="hudchip"><span id="hudTxt">DEV: idle</span><div id="hudbar"><i style="width:0%"></i></div></div>
-<div id="toasts"></div>
-<div id="devhub">
-  <button class="ghost" id="closeDev">Close ✕</button>
-  <h2>🛠 GAME DEVELOPMENT COMMAND CENTER</h2>
-  <div id="devStatus"></div>
-  <div id="devActions"></div>
-  <h3>📈 Project Progress Dashboard</h3>
-  <div id="devProgress"></div>
-  <h3>🏁 Milestones &amp; Deadlines</h3>
-  <div id="devMilestones"></div>
-  <h3>👥 Team — task queues, current task &amp; completion</h3>
-  <div id="devTeam"></div>
-  <h3>🤝 Meetings &amp; collaboration</h3>
-  <div id="devMeetings" class="feed" style="border:2px solid #b99a70;border-radius:5px;max-height:130px;overflow:auto"></div>
-  <h3>📣 Reports feed</h3>
-  <div id="devFeed" class="feed" style="border:2px solid #b99a70;border-radius:5px;max-height:150px;overflow:auto"></div>
-  <h3>🧠 AI connection</h3>
-  <div id="devAI" style="font-size:11px"></div>
-  <p style="font-size:11px;color:#6b5a94">Employee work is a simulated office process: work points only count when prerequisites are done and the completion criteria of the task are met. Deliverables are real generated texts/code (offline templates) unless an AI endpoint is connected.</p>
-</div>
-<div id="dlg">
-  <button id="closeDlg">Close ✕</button>
-  <h2 id="dlgTitle">Deliverable</h2>
-  <div id="dlgMeta" style="font-size:11px;margin:4px 0 8px"></div>
-  <pre id="dlgBody"></pre>
-</div>
-<div id="joystick"><div id="joyBase"><div id="joyKnob"></div></div></div>
-<div id="hint">JOYSTICK TO WALK</div>
-<div id="weapons"></div>
-<div id="right">
-<button class="ui" id="action" style="display:none">Action</button>
-<button class="ui" id="swap" style="display:none">Item: 📄</button>
-</div>
-<button class="ui" id="talk" disabled>Talk</button>
-<div id="dialog" class="ui"><b id="who"></b><div id="say"></div><button id="more">Tell me more</button><button id="bye">Bye</button></div>
-<div id="dashboard"><button id="closeDash">Close ✕</button><h2 id="dashTitle">🏢 Studio Dashboard</h2><p id="dashSub">One continuous studio · 14 employees</p><div id="employeeList"></div></div>
-
 <script>
 'use strict';
 /* ---------------- core ---------------- */
@@ -441,7 +324,6 @@ if(!valentina.met){R(a-2,b-7,6,9,OUT);R(a,b-6,2,4,'#ffd75e');}
 things.push({k:24.2,draw(){ // bong mist glow when in use
 if(t<smokeUntil){disc(...iso(24.9,22.15,34),16,'#7bd88f22');}
 }});
-
 /* ---------------- weapons (Fun Room) ---------------- */
 const weapons=[
 {id:'pie',name:'🥧 Pie',color:'#ffd75e',dmg:4,fun:9,use(e){e.mood=clamp(e.mood+18);e.focus=clamp(e.focus-10);spawnHit(e,'#ffd75e');tone(300,.12,.08);}},
@@ -453,7 +335,7 @@ const weapons=[
 let weapon=0;
 const hits=[];
 function spawnHit(e,c){hits.push({x:e.x+1,y:e.y,life:22,c});e.angry=t;e.bonks++;}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function clamp(v,a=0,b=100){return Math.max(a,Math.min(b,v));}
 function inFun(){const k=cellKind(Math.floor(me.x),Math.floor(me.y));return k==='fun'||k==='fun+balcony'||k==='office+fun';}
 function drawWeaponButtons(){
 const box=$('weapons');box.style.display=(inFun()||near)&&!chat?'flex':'none';
@@ -678,13 +560,24 @@ Release notes: 12 levels, 4 districts, 4 characters, save system, full controlle
 Open bugs: 0 P0, 1 P1 (pause menu rare double-tap, workaround: tap again), 3 P2 cosmetic.
 Sign-off: 18/18 QA cases pass on phone and desktop; QA & Release Manager Omar signs off the build.`
 };
-
 // Optional real-AI hook. Without a connected endpoint every deliverable is an offline template
 // generated by this page (labelled OFFLINE TEMPLATE). With an endpoint, real AI text replaces it.
 const AI={endpoint:''};
 try{AI.endpoint=localStorage.getItem('pixelStudioAI')||'';}catch(e){}
 async function aiGenerate(tk){
-  const PROJ={status:'idle',name:'',hours:0,tasks:[],deliv:{},delivKind:{},log:[],meet:[],feed:[],seed:1};
+const e=emps[tk.owner];
+const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),45000);
+try{
+const res=await fetch(AI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+body:JSON.stringify({projectName:PROJ.name,employeeName:e.name,employeeRole:e.role,taskTitle:tk.title,taskObjective:tk.obj,completionCriteria:tk.criteria})});
+if(!res.ok)throw new Error('HTTP '+res.status);
+const d=await res.json();
+const text=d.text||d.result||d.response;
+if(!text)throw new Error('no text in reply');
+return String(text);
+}finally{clearTimeout(timer);}
+}
+const PROJ={status:'idle',name:'',hours:0,tasks:[],deliv:{},delivKind:{},log:[],meet:[],feed:[],seed:1};
 function mkProject(seed){
 const byId={};const tasks=TASK_DEFS.map(d=>{const o={...d,genKey:d.deliverable,workDone:0,status:'locked',pct:0,note:'',meetDone:false,deliverable:null,deliverableKind:null,reviewUntil:0,critOk:null};byId[o.id]=o;return o;});
 return {status:'running',name:TITLES_A[seed%TITLES_A.length]+' '+TITLES_B[(seed>>3)%TITLES_B.length],hours:0,tasks,deliv:{},delivKind:{},log:[],meet:[],feed:[],seed};
@@ -731,8 +624,29 @@ tk.meetDone=true;
 function taskCritCheck(tk,text){const low=(text||'').toLowerCase();return tk.criteria.filter(c=>!low.includes(c.toLowerCase()));}
 
 async function finishTask(tk){
- if(tk.aiPending||tk.status==='done')return;
- function devUpdate(dt){
+if(tk.aiPending||tk.status==='done')return;
+tk.aiPending=true;
+let text='',kind='offline';
+if(AI.endpoint){
+tk.note='Waiting for AI…';
+try{
+const out=await aiGenerate(tk);
+if(!taskCritCheck(tk,out).length){text=out;kind='ai';}
+else logEvent('AI draft for '+tk.id+' missed criteria; template used.');
+}catch(err){toast('AI failed: '+err.message);}
+}
+tk.aiPending=false;
+if(!PROJ.tasks.includes(tk)||PROJ.status==='cancelled')return;
+const e=emps[tk.owner];
+tk.status='done';tk.pct=100;tk.doneAt=PROJ.hours;tk.note='Done';
+tk.deliverable=text||GEN[tk.genKey](PROJ);tk.deliverableKind=kind;
+PROJ.deliv[tk.id]=tk.deliverable;PROJ.delivKind[tk.id]=kind;
+e.pendingReport='I finished "'+tk.title+'". Open the DEV panel to view it.';
+logEvent('✅ '+e.name+' completed "'+tk.title+'"','done');
+devFeed(e.name,e.role,'Finished "'+tk.title+'" ('+(kind==='ai'?'AI-generated':'offline template')+').');
+}
+
+function devUpdate(dt){
 if(PROJ.status!=='running')return;
 PROJ.hours+=dt;
 const byId=PROJ.byId;
@@ -751,6 +665,7 @@ for(const tk of PROJ.tasks){
   continue;
  }
  if(tk.status==='working'){
+  const e=emps[tk.owner];
   if(inMeeting(tk.owner)){tk.note='In a meeting';continue;}
   const rate=6.5*(0.65+0.35*e.focus/100)*(0.65+0.35*e.energy/100);
   tk.workDone=Math.min(tk.work,tk.workDone+rate*dt);
@@ -970,7 +885,6 @@ for(let i=0;i<8;i++){
  }
 }
 }
-
 /* ---------------- update ---------------- */
 function update(dt){
 devUpdate(dt);
