@@ -7,11 +7,39 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#241b35;color:#fff4dc;font:14px monospace;touch-action:none;user-select:none}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;image-rendering:pixelated}
-.ui{background:#fff4dc;color:#33244a;border:3px solid #33244a;border-radius:8px;box-shadow:0 3px 0 #120c1f;font:bold 13px monospace}
-button{touch-action:manipulation;cursor:pointer;font:bold 13px monospace}
-#top{position:fixed;z-index:10;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;padding:8px;display:flex;justify-content:space-between;gap:8px}
-#tools{position:fixed;z-index:11;top:calc(54px + env(safe-area-inset-to
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.ui{background:#fff4dc;color:#33244a;border:3px solid #33244a;border-radius:8px}
+button{touch-action:manipulation;font:bold 13px monospace}
+#top{position:fixed;z-index:10;top:8px;left:8px;right:8px;padding:8px;display:flex;justify-content:space-between}
+#tools{position:fixed;z-index:11;top:54px;left:8px;display:flex;flex-wrap:wrap;gap:5px}
+#tools button{padding:7px 9px}
+#joystick{position:fixed;z-index:12;left:16px;bottom:18px;width:132px;height:132px;touch-action:none}
+#joyBase{position:absolute;inset:8px;border:4px solid #fff4dc;border-radius:50%;background:#fff4dc55;display:flex;align-items:center;justify-content:center}
+#joyKnob{width:48px;height:48px;border:4px solid #33244a;border-radius:50%;background:#ffcf4a;pointer-events:none}
+#hint{position:fixed;z-index:10;left:158px;bottom:25px;font-size:11px;pointer-events:none}
+#talk{position:fixed;z-index:14;right:12px;bottom:18px;padding:14px 18px;background:#ffcf4a}
+#talk:disabled{opacity:.45}
+#right,#weapons{position:fixed;z-index:13;right:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#right{bottom:78px}
+#weapons{bottom:170px;display:none}
+#right button,#weapons button{padding:8px 10px}
+#weapons button.on{background:#ffcf4a}
+#dialog{position:fixed;z-index:20;left:8px;right:8px;bottom:82px;padding:12px;display:none}
+#dashboard,#devhub,#dlg{position:fixed;inset:8px;display:none;overflow:auto;touch-action:pan-y;background:#fff4dc;color:#33244a;border:4px solid #33244a;border-radius:9px;padding:12px}
+#dashboard{z-index:30}
+#devhub{z-index:32}
+#dlg{z-index:40}
+#dashboard button,#devhub button,#dlg button,#dialog button{padding:9px 12px;margin:3px;background:#ffcf4a;border:2px solid #33244a;border-radius:5px}
+.employee{padding:8px 3px;border-bottom:2px dashed #b99a70}
+.bar{height:7px;background:#d9c9a8;margin:3px 0;overflow:hidden}
+.bar i{display:block;height:100%}
+#devhub .card,#devhub .ms,#devhub .task{border:2px solid #33244a;border-radius:6px;padding:8px;margin:6px 0;background:#fff}
+#devhub .pill{display:inline-block;padding:3px 8px;border:2px solid #33244a;border-radius:20px;font-size:11px;margin:2px}
+#dlg pre{white-space:pre-wrap;word-break:break-word}
+#toasts{position:fixed;left:8px;right:8px;top:130px;z-index:25;pointer-events:none}
+#toasts div,#hudchip{background:#33244a;color:#fff4dc;border:2px solid #ffcf4a;border-radius:6px;padding:7px 9px;font:bold 11px monospace}
+#hudchip{position:fixed;z-index:14;left:8px;top:96px;display:none}
+#hudbar{height:6p
 <script>
 'use strict';
 /* ---------------- core ---------------- */
