@@ -684,49 +684,7 @@ Sign-off: 18/18 QA cases pass on phone and desktop; QA & Release Manager Omar si
 const AI={endpoint:''};
 try{AI.endpoint=localStorage.getItem('pixelStudioAI')||'';}catch(e){}
 async function aiGenerate(tk){
-  if(!AI.endpoint)return {text:null,error:'No AI endpoint connected.'};
-
-  const e=emps[tk.owner];
-
-  try{
-    const res=await fetch(AI.endpoint,{
-      method:'POST',
-      headers:{'content-type':'application/json'},
-      body:JSON.stringify({
-        project:PROJ.name,
-        employee:e.name,
-        role:e.role,
-        task:tk.title,
-        objective:tk.obj,
-        criteria:tk.criteria,
-        instructions:
-          'Complete this real game-development task. '+
-          'Produce a useful, detailed deliverable. '+
-          'Include the completion criteria. '+
-          'If code is requested, provide complete usable code. '+
-          'Do not claim testing unless performed.'
-      })
-    });
-
-    const j=await res.json();
-
-    if(!res.ok){
-      return {text:null,error:j.details||j.error||('HTTP '+res.status)};
-    }
-
-    const result=j.text||j.output||j.content||j.deliverable;
-
-    if(typeof result!=='string'||result.trim().length<30){
-      return {text:null,error:'AI returned an empty or incomplete response.'};
-    }
-
-    return {text:result.trim(),error:null};
-
-  }catch(err){
-    return {text:null,error:err.message||'Connection failed.'};
-  }
-}
-const PROJ={status:'idle',name:'',hours:0,tasks:[],deliv:{},delivKind:{},log:[],meet:[],feed:[],seed:1};
+  const PROJ={status:'idle',name:'',hours:0,tasks:[],deliv:{},delivKind:{},log:[],meet:[],feed:[],seed:1};
 function mkProject(seed){
 const byId={};const tasks=TASK_DEFS.map(d=>{const o={...d,genKey:d.deliverable,workDone:0,status:'locked',pct:0,note:'',meetDone:false,deliverable:null,deliverableKind:null,reviewUntil:0,critOk:null};byId[o.id]=o;return o;});
 return {status:'running',name:TITLES_A[seed%TITLES_A.length]+' '+TITLES_B[(seed>>3)%TITLES_B.length],hours:0,tasks,deliv:{},delivKind:{},log:[],meet:[],feed:[],seed};
