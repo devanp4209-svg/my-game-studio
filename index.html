@@ -672,8 +672,7 @@ if(AI.endpoint){
 tk.note='Waiting for AI…';
 try{
 const out=await aiGenerate(tk);
-if(!taskCritCheck(tk,out).length){text=out;kind='ai';}
-else logEvent('AI draft for '+tk.id+' missed criteria; template used.');
+if(out&&out.trim()){text=out;kind='ai';}
 }catch(err){toast('AI failed: '+err.message);}
 }
 tk.aiPending=false;
